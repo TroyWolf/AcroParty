@@ -90,7 +90,7 @@
   flex-shrink: 0;
 }
 
-/* ── Desktop layout (≥768px): 3-column grid ─────────────────────────────── */
+/* ── Desktop layout (≥1100px): 3-column grid ─────────────────────────────── */
 
 .desktopWrapper {
   display: flex;
