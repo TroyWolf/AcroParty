@@ -86,11 +86,18 @@ export default function GameLayout({ children, muted, toggleMute }) {
     </div>
   );
 
+  const connectionBanner = !state.connected && (
+    <div className={styles.connectionBanner} role="status">
+      Connection lost — reconnecting…
+    </div>
+  );
+
   // Desktop: always show 3-column layout (sidebar | main | chat)
   if (isDesktop) {
     return (
       <div className={styles.desktopWrapper}>
         {topBar(true)}
+        {connectionBanner}
         {pendingBanner}
         <div className={styles.desktopLayout}>
           <div className={styles.sidebar}><PlayerList /></div>
@@ -105,6 +112,7 @@ export default function GameLayout({ children, muted, toggleMute }) {
   return (
     <div className={styles.mobileLayout}>
       {topBar(false)}
+      {connectionBanner}
       {pendingBanner}
       <div className={styles.tabContent}>
         <div className={activeTab === 'game' ? styles.tabPane : styles.tabPaneHidden}>

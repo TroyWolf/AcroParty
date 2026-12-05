@@ -1,6 +1,8 @@
-export function createPlayer({ socketId, nickname, isHost = false, isSpectator = false }) {
+export function createPlayer({ socketId, nickname, isHost = false, isSpectator = false, token = null }) {
   return {
     socketId,
+    // Per-tab reconnect token from the client handshake — server-only, never serialized
+    token,
     nickname,
     isHost,
     isSpectator,
@@ -62,9 +64,8 @@ export function createRoundState({ roundNumber, acronym }) {
 
 /** Serialize room for sending to clients — strips Maps/Sets and server-only fields */
 export function serializeRoom(room, viewerSocketId = null) {
-  const players = [...room.players.values()]
-    .filter(p => p.disconnectedAt === null)
-    .map(p => serializePlayer(p));
+  // Includes players inside their reconnect window, flagged `disconnected`
+  const players = [...room.players.values()].map(p => serializePlayer(p));
 
   return {
     code: room.code,

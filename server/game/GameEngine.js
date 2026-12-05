@@ -444,45 +444,94 @@ export function handleDisconnect(room, socketId) {
 
   player.disconnectedAt = Date.now();
 
-  // Transfer host if needed
-  if (room.hostSocketId === socketId && room.phase !== 'game_over') {
-    const next = [...room.players.values()].find(
-      p => p.socketId !== socketId && p.disconnectedAt === null && !p.isSpectator
-    );
-    if (next) {
-      next.isHost = true;
-      room.hostSocketId = next.socketId;
-      emit(room, 'room:host_changed', { newHostSocketId: next.socketId });
-      broadcastSystemChat(room, `${next.nickname} is now the host.`);
-    }
+  const isHost = room.hostSocketId === socketId;
+  broadcastSystemChat(room, isHost
+    ? `${player.nickname} (host) lost connection. Waiting ${GAME.HOST_TRANSFER_GRACE_MS / 1000}s for them to reconnect…`
+    : `${player.nickname} lost connection.`);
+
+  // Give a briefly-disconnected host a chance to come back before handing
+  // host to someone else. If they reconnect, ensureHost is a no-op.
+  if (isHost) {
+    setTimeout(() => {
+      if (RoomManager.getRoom(room.code) === room && room.phase !== 'game_over') ensureHost(room);
+    }, GAME.HOST_TRANSFER_GRACE_MS);
   }
 
-  broadcastSystemChat(room, `${player.nickname} lost connection.`);
-  emit(room, 'room:player_left', { socketId, nickname: player.nickname });
+  // Keep them in everyone's list, marked disconnected, until the window expires
+  emit(room, 'room:player_updated', { player: serializePlayer(player) });
   checkMinPlayers(room);
 
-  // Schedule removal if they don't reconnect
+  // Schedule removal if they don't reconnect. If they do, the player is
+  // re-keyed under a new socketId and this lookup finds nothing.
   setTimeout(() => {
     const p = room.players.get(socketId);
     if (p && p.disconnectedAt !== null) {
       room.players.delete(socketId);
+      emit(room, 'room:player_left', { socketId, nickname: p.nickname });
+      ensureHost(room);
     }
   }, GAME.RECONNECT_WINDOW_MS);
 }
 
-export function handleReconnect(room, socketId, nickname) {
-  const player = [...room.players.values()].find(
-    p => p.nickname === nickname && p.disconnectedAt !== null
+/**
+ * Make sure the room's host is a connected player. If not, hand host to the
+ * first connected non-spectator player (if any). A host who disconnected less
+ * than HOST_TRANSFER_GRACE_MS ago keeps host so they can reconnect seamlessly.
+ */
+export function ensureHost(room) {
+  const host = room.players.get(room.hostSocketId);
+  if (host && host.disconnectedAt === null) return;
+  if (host && Date.now() - host.disconnectedAt < GAME.HOST_TRANSFER_GRACE_MS) return;
+
+  const next = [...room.players.values()].find(
+    p => p.disconnectedAt === null && !p.isSpectator
   );
+  if (!next) return;
+
+  if (host) host.isHost = false;
+  next.isHost = true;
+  room.hostSocketId = next.socketId;
+  emit(room, 'room:host_changed', { newHostSocketId: next.socketId });
+  broadcastSystemChat(room, `${next.nickname} is now the host.`);
+}
+
+/**
+ * Move an existing player from oldId to newId (their socket reconnected).
+ * Re-keys every socketId-keyed structure so score, host status, submission
+ * and vote all carry over. Call BEFORE the new socket joins the room channel.
+ */
+export function handleReconnect(room, oldId, newId) {
+  const player = room.players.get(oldId);
   if (!player) return null;
 
-  player.socketId = socketId;
+  player.socketId = newId;
   player.disconnectedAt = null;
-  room.players.delete(socketId); // remove old entry if key differs
-  room.players.set(socketId, player);
+  room.players = rekeyMap(room.players, oldId, newId);
 
-  broadcastSystemChat(room, `${nickname} reconnected.`);
+  const rs = room.currentRoundState;
+  if (rs) {
+    rs.submissions = rekeyMap(rs.submissions, oldId, newId);
+    rs.votes = rekeyMap(rs.votes, oldId, newId);
+    for (const [anonId, sid] of rs.anonMap) {
+      if (sid === oldId) rs.anonMap.set(anonId, newId);
+    }
+  }
+
+  const wasHost = room.hostSocketId === oldId;
+  if (wasHost) room.hostSocketId = newId;
+
+  // Swap the entry in place on other clients' player lists
+  emit(room, 'room:player_updated', { oldSocketId: oldId, player: serializePlayer(player) });
+  if (wasHost) emit(room, 'room:host_changed', { newHostSocketId: newId });
+
+  broadcastSystemChat(room, `${player.nickname} reconnected.`);
+  ensureHost(room);
   return player;
+}
+
+/** Return a new Map with key oldKey renamed to newKey, preserving order. */
+function rekeyMap(map, oldKey, newKey) {
+  return new Map([...map].map(([k, v]) => [k === oldKey ? newKey : k, v]));
 }
 
 export function broadcastSystemChat(room, text) {
