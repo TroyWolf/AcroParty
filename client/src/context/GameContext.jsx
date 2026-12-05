@@ -2,21 +2,44 @@ import { createContext, useContext, useReducer, useEffect, useRef } from 'react'
 import { gameReducer, initialState } from '../reducers/gameReducer.js';
 import socket from '../socket/socketClient.js';
 import { EVENTS } from '../socket/events.js';
+import { loadRoomSession, saveRoomSession, clearRoomSession } from '../socket/roomSession.js';
 
 const GameContext = createContext(null);
 
 export function GameProvider({ children }) {
   const [state, dispatch] = useReducer(gameReducer, initialState);
 
-  // What we need to rejoin our room after the socket reconnects
-  const rejoinInfoRef = useRef(null);
+  // What we need to rejoin our room after the socket reconnects. Seeded from
+  // sessionStorage so a page refresh rejoins on the first connect.
+  const rejoinInfoRef = useRef(loadRoomSession());
   const rejoiningRef = useRef(false);
 
+  // Remember the room while we're in one. Cleared explicitly on kick or a
+  // failed rejoin — not here, since roomCode is also null on first render.
   useEffect(() => {
-    rejoinInfoRef.current = state.roomCode && state.me
-      ? { code: state.roomCode, nickname: state.me.nickname, asSpectator: !!state.me.isSpectator }
-      : null;
+    if (!state.roomCode || !state.me) return;
+    const info = { code: state.roomCode, nickname: state.me.nickname, asSpectator: !!state.me.isSpectator };
+    rejoinInfoRef.current = info;
+    saveRoomSession(info);
   }, [state.roomCode, state.me]);
+
+  // Keep the room code in the address bar so the link is shareable and a
+  // refresh lands on the right room even if the saved session is gone.
+  // Only reset to "/" when leaving a room, so a shared /CODE link survives first load.
+  const prevRoomCodeRef = useRef(null);
+  useEffect(() => {
+    const prev = prevRoomCodeRef.current;
+    prevRoomCodeRef.current = state.roomCode;
+    const target = state.roomCode ? `/${state.roomCode}` : prev ? '/' : null;
+    if (target && window.location.pathname !== target) {
+      window.history.replaceState(null, '', target);
+    }
+  }, [state.roomCode]);
+
+  function forgetRoom() {
+    rejoinInfoRef.current = null;
+    clearRoomSession();
+  }
 
   useEffect(() => {
     socket.connect();
@@ -45,6 +68,7 @@ export function GameProvider({ children }) {
     on(EVENTS.ROOM_ERROR, payload => {
       if (rejoiningRef.current) {
         rejoiningRef.current = false;
+        forgetRoom();
         dispatch({ type: 'REJOIN_FAILED' });
       } else {
         dispatch({ type: 'ROOM_ERROR', payload });
@@ -67,8 +91,10 @@ export function GameProvider({ children }) {
     on(EVENTS.ROOM_HOST_CHANGED, payload =>
       dispatch({ type: 'HOST_CHANGED', payload }));
 
-    on(EVENTS.ROOM_KICKED, () =>
-      dispatch({ type: 'KICKED' }));
+    on(EVENTS.ROOM_KICKED, () => {
+      forgetRoom();
+      dispatch({ type: 'KICKED' });
+    });
 
     on(EVENTS.ROOM_CONFIG_UPDATED, payload =>
       dispatch({ type: 'CONFIG_UPDATED', payload }));
