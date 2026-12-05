@@ -79,6 +79,17 @@
   flex-shrink: 0;
 }
 
+.connectionBanner {
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 13px;
+  font-weight: bold;
+  text-align: center;
+  padding: 6px 16px;
+  letter-spacing: 0.5px;
+  flex-shrink: 0;
+}
+
 /* ── Desktop layout (≥768px): 3-column grid ─────────────────────────────── */
 
 .desktopWrapper {

@@ -1,7 +1,7 @@
 import RoomManager from '../game/RoomManager.js';
 import { createPlayer, serializeRoom, serializePlayer } from '../game/Room.js';
 import { sanitizeNickname } from '../utils/sanitize.js';
-import { broadcastSystemChat, handleDisconnect, checkMinPlayers } from '../game/GameEngine.js';
+import { broadcastSystemChat, handleDisconnect, handleReconnect, ensureHost, checkMinPlayers } from '../game/GameEngine.js';
 import { GAME } from '../config.js';
 import { log, roomLabel } from '../logger.js';
 
@@ -16,7 +16,7 @@ export function registerRoomHandlers(io, socket) {
       : null;
 
     const room = RoomManager.createRoom(socket.id, cleanName, isPublic === true);
-    const player = createPlayer({ socketId: socket.id, nickname: clean, isHost: true });
+    const player = createPlayer({ socketId: socket.id, nickname: clean, isHost: true, token: getToken(socket) });
     room.players.set(socket.id, player);
 
     socket.roomCode = room.code;
@@ -36,6 +36,11 @@ export function registerRoomHandlers(io, socket) {
 
     const room = RoomManager.getRoom(code);
     if (!room) return socket.emit('room:error', { message: 'Room not found.' });
+
+    // Reconnecting player — same tab token as an existing player record
+    const token = getToken(socket);
+    const existing = token && [...room.players.values()].find(p => p.token === token);
+    if (existing) return rejoinRoom(io, socket, room, existing);
 
     // Check for duplicate nickname
     const taken = [...room.players.values()].some(
@@ -102,11 +107,12 @@ export function registerRoomHandlers(io, socket) {
       return socket.emit('room:error', { message: 'Room is full.' });
     }
 
-    const player = createPlayer({ socketId: socket.id, nickname: clean });
+    const player = createPlayer({ socketId: socket.id, nickname: clean, token });
     room.players.set(socket.id, player);
 
     socket.roomCode = room.code;
     socket.join(room.code);
+    ensureHost(room);
 
     socket.emit('room:joined', {
       room: serializeRoom(room),
@@ -238,6 +244,42 @@ export function leaveRoom(io, socket) {
   socket.leave(room.code);
   socket.roomCode = null;
   RoomManager.touch(room);
+}
+
+function rejoinRoom(io, socket, room, player) {
+  const oldId = player.socketId;
+
+  if (oldId !== socket.id) {
+    // The server may not have noticed the old socket died yet (ping timeout).
+    // Detach it first so its disconnect handler doesn't mark the player gone.
+    const oldSocket = io.sockets.sockets.get(oldId);
+    if (oldSocket) {
+      oldSocket.roomCode = null;
+      oldSocket.leave(room.code);
+      oldSocket.disconnect(true);
+    }
+    handleReconnect(room, oldId, socket.id);
+  }
+
+  socket.roomCode = room.code;
+  socket.join(room.code);
+
+  const rs = room.currentRoundState;
+  socket.emit('room:joined', {
+    room: serializeRoom(room),
+    you: serializePlayer(player),
+    chat: room.chat.slice(-50),
+    currentPhase: buildPhaseSnapshot(room),
+    mySubmission: rs?.submissions.get(socket.id)?.text ?? null,
+  });
+  RoomManager.touch(room);
+  log('REJOIN', { room: roomLabel(room), player: player.nickname });
+}
+
+/** Per-tab reconnect token sent by the client in the socket.io handshake. */
+function getToken(socket) {
+  const t = socket.handshake.auth?.token;
+  return typeof t === 'string' && t.length > 0 && t.length <= 100 ? t : null;
 }
 
 function serializeSpectators(room) {
