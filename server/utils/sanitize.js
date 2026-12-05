@@ -2,6 +2,7 @@ import { Filter } from "bad-words";
 const profanityFilter = new Filter();
 
 // Remove words that are too mild or clinical for a party game context
+/*
 profanityFilter.removeWords(
   // Mild/everyday
   "fart",
@@ -37,6 +38,7 @@ profanityFilter.removeWords(
   "orgasm",
   "feces",
 );
+*/
 
 export function containsProfanity(text) {
   return profanityFilter.isProfane(text);
