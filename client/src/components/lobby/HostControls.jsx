@@ -42,7 +42,8 @@ export default function HostControls() {
     socket.emit(EVENTS.GAME_START, { totalRounds: rounds });
   }
 
-  const canStart = state.players.filter(p => !p.isSpectator && !p.disconnected).length >= 2;
+  const enoughPlayers = state.players.filter(p => !p.isSpectator && !p.disconnected).length >= 2;
+  const canStart = enoughPlayers && state.connected;
 
   return (
     <div className={styles.controls}>
@@ -86,7 +87,7 @@ export default function HostControls() {
         START GAME
       </button>
 
-      {!canStart && (
+      {!enoughPlayers && (
         <p className={styles.needMore}>Need at least 2 players to start.</p>
       )}
     </div>
