@@ -4,12 +4,16 @@ import PlayerList from '../lobby/PlayerList.jsx';
 import { useGame } from '../../context/GameContext.jsx';
 import styles from './GameLayout.module.css';
 
+// 3 columns only when the middle (game) column keeps >= ~540px
+// beside the two 280px side panels; below this, use the tabbed layout.
+const DESKTOP_QUERY = '(min-width: 1100px)';
+
 function useIsDesktop() {
   const [isDesktop, setIsDesktop] = useState(
-    () => window.matchMedia('(min-width: 768px)').matches
+    () => window.matchMedia(DESKTOP_QUERY).matches
   );
   useEffect(() => {
-    const mq = window.matchMedia('(min-width: 768px)');
+    const mq = window.matchMedia(DESKTOP_QUERY);
     const handler = (e) => setIsDesktop(e.matches);
     mq.addEventListener('change', handler);
     return () => mq.removeEventListener('change', handler);
