@@ -5,6 +5,7 @@ import RoomPage from './pages/RoomPage.jsx';
 import AdminPage from './pages/AdminPage.jsx';
 import IntroScreen from './components/IntroScreen.jsx';
 import { useAudio } from './hooks/useAudio.js';
+import { loadRoomSession } from './socket/roomSession.js';
 
 const ADMIN_MODE = window.location.pathname.toLowerCase() === '/admin';
 
@@ -20,7 +21,9 @@ function AppInner({ urlCode, muted, toggleMute }) {
 }
 
 function GameApp() {
-  const [showIntro, setShowIntro] = useState(true);
+  // Skip the intro when refreshing mid-room so we rejoin right away (a host
+  // has a short grace period before host passes to someone else).
+  const [showIntro, setShowIntro] = useState(() => !loadRoomSession());
   const { muted, toggleMute } = useAudio('/sounds/Floating-in-Bliss.mp3');
   const urlCode = parseUrlCode();
   return (

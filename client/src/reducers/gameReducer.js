@@ -62,7 +62,7 @@ export function gameReducer(state, action) {
 
     case 'ROOM_CREATED':
     case 'ROOM_JOINED': {
-      const { room, you, chat = [], currentPhase } = action.payload;
+      const { room, you, chat = [], currentPhase, mySubmission = null } = action.payload;
       const newState = {
         ...state,
         roomCode: room.code,
@@ -75,6 +75,10 @@ export function gameReducer(state, action) {
         pendingPlayers: room.pendingPlayers ?? [],
         config: room.config,
         chatMessages: chat,
+        // Restored on reconnect; false/null for a fresh join
+        hasSubmitted: you.hasSubmitted ?? false,
+        hasVoted: you.hasVoted ?? false,
+        mySubmission,
         error: null,
       };
       if (currentPhase) {
@@ -106,6 +110,17 @@ export function gameReducer(state, action) {
       return {
         ...state,
         players: state.players.filter(p => p.socketId !== socketId),
+      };
+    }
+
+    // A player disconnected (still in their reconnect window) or reconnected
+    // under a new socketId. Replace their entry in place to keep list order.
+    case 'PLAYER_UPDATED': {
+      const { player, oldSocketId } = action.payload;
+      const matchId = oldSocketId ?? player.socketId;
+      return {
+        ...state,
+        players: state.players.map(p => (p.socketId === matchId ? player : p)),
       };
     }
 
@@ -212,6 +227,13 @@ export function gameReducer(state, action) {
 
     case 'KICKED':
       return { ...initialState };
+
+    case 'REJOIN_FAILED':
+      return {
+        ...initialState,
+        connected: state.connected,
+        error: 'Lost connection to the room.',
+      };
 
     default:
       return state;
