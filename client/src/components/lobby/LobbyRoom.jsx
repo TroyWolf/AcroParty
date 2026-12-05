@@ -10,7 +10,8 @@ export default function LobbyRoom() {
   const [copied, setCopied] = useState(false);
 
   function copyCode() {
-    navigator.clipboard?.writeText(state.roomCode).then(() => {
+    const url = `${window.location.origin}/${state.roomCode}`;
+    navigator.clipboard?.writeText(url).then(() => {
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     });
@@ -21,10 +22,10 @@ export default function LobbyRoom() {
       <div className={styles.header}>
         {state.roomName && <h2 className={styles.roomName}>{state.roomName}</h2>}
         <h2 className={styles.roomCode}>
-          Room: <span className={`${styles.code} ${styles.codeClickable}`} onClick={copyCode}>{state.roomCode}</span>
+          Room: <span className={`${styles.code} ${styles.codeClickable}`} onClick={copyCode} title="Copy join link">{state.roomCode}</span>
         </h2>
         <p className={styles.hint}>
-          {copied ? 'Copied!' : 'Tap code to copy — share with friends!'}
+          {copied ? 'Copied!' : 'Tap code to copy invite link — share with friends!'}
         </p>
       </div>
 
