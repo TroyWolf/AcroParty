@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { readFileSync, existsSync } from 'fs';
 import RoomManager from '../game/RoomManager.js';
 import { LOG_FILE } from '../logger.js';
+import { parseLog, readLogLines } from '../admin/logHistory.js';
 
 const router = Router();
 
@@ -70,6 +71,11 @@ router.get('/log', adminAuth, (req, res) => {
     : allLines.slice(-500);
 
   res.json({ lines, total });
+});
+
+router.get('/history', adminAuth, (_req, res) => {
+  const lines = readLogLines(LOG_FILE);
+  res.json(parseLog(lines, Date.now(), RoomManager.rooms));
 });
 
 router.get('/state', adminAuth, (_req, res) => {
