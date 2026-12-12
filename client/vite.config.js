@@ -10,6 +10,9 @@ export default defineConfig({
         target: 'http://localhost:3001',
         ws: true,
       },
+      '^/og(\.jpg|/)': {
+        target: 'http://localhost:3001',
+      },
       '/admin/': {
         target: 'http://localhost:3001',
       },
