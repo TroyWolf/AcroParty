@@ -169,7 +169,17 @@
 }
 
 .nickAvatar { animation: pop-in 360ms var(--ease-spring); }
-.nickAvatarEmpty { filter: grayscale(1) brightness(0.6); }
+.nickAvatarEmpty {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  border: 2px dashed rgba(255, 255, 255, 0.28);
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.5);
+}
 
 .input {
   flex: 1;

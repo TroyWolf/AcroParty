@@ -4,7 +4,7 @@ import socket from '../socket/socketClient.js';
 import { EVENTS } from '../socket/events.js';
 import LetterTile from '../components/ui/LetterTile.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
-import { IconMusic, IconMusicOff, IconRefresh } from '../components/ui/Icons.jsx';
+import { IconMusic, IconMusicOff, IconRefresh, IconPerson } from '../components/ui/Icons.jsx';
 import styles from './HomePage.module.css';
 
 // The hero tiles "re-roll" through sample rounds to show how the game works.
@@ -182,7 +182,9 @@ export default function HomePage({ urlCode = null, muted, toggleMute }) {
         <form onSubmit={mode === 'create' ? handleCreate : handleJoin} className={styles.form} key={mode}>
           <label className={styles.label} htmlFor="nickname">Your stage name</label>
           <div className={styles.nickRow}>
-            <Avatar nickname={nick || '?'} size={46} className={nick ? styles.nickAvatar : styles.nickAvatarEmpty} />
+            {nick
+              ? <Avatar nickname={nick} size={46} className={styles.nickAvatar} />
+              : <span className={styles.nickAvatarEmpty} aria-hidden="true"><IconPerson width={24} height={24} /></span>}
             <input
               id="nickname"
               className={styles.input}

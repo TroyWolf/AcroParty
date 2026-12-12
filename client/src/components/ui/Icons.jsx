@@ -11,6 +11,9 @@ export const IconStage = (p) => (
 export const IconPeople = (p) => (
   <svg {...base} {...p}><circle cx="9" cy="8" r="3.5" /><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5" /><circle cx="17" cy="9" r="2.6" /><path d="M17.5 14.6c2.2.4 3.6 2 4 4.6" /></svg>
 );
+export const IconPerson = (p) => (
+  <svg {...base} {...p}><circle cx="12" cy="8.5" r="4" /><path d="M4.5 21c.9-4.2 3.9-6.5 7.5-6.5s6.6 2.3 7.5 6.5" /></svg>
+);
 export const IconChat = (p) => (
   <svg {...base} {...p}><path d="M4 5h16v11H9l-5 4z" /><path d="M8 10h8M8 13h5" /></svg>
 );
