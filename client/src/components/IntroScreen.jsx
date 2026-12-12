@@ -177,7 +177,7 @@ export default function IntroScreen({ onDone }) {
               </span>
             </div>
           </div>
-          <div className={styles.subtitle}>The late-night acronym game show</div>
+          <div className={styles.subtitle}>The acronym party game</div>
           <div className={styles.tap}>tap anywhere to enter</div>
         </>
       )}

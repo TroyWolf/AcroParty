@@ -161,7 +161,7 @@ export function genericSvg() {
     ${tileRow('ACRO', cx, 92, 150, 22, { tilts: [-4, 2, -2, 4] })}
     ${neonText('PARTY', cx, 382, 128, C.pink, 'letter-spacing="10"')}
     ${neonText('MAKE IT UP · VOTE IT UP · WIN THE NIGHT', cx, 470, 34, C.cyan, 'letter-spacing="2"')}
-    <text x="${cx}" y="540" font-family="Bungee" font-size="26" fill="#fff" fill-opacity="0.7" text-anchor="middle" letter-spacing="3">THE LATE-NIGHT ACRONYM PARTY GAME</text>`;
+    <text x="${cx}" y="540" font-family="Bungee" font-size="26" fill="#fff" fill-opacity="0.7" text-anchor="middle" letter-spacing="3">THE ACRONYM PARTY GAME</text>`;
   return frame(7, body);
 }
 
