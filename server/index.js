@@ -2,16 +2,20 @@ import express from 'express';
 import { createServer } from 'http';
 import { Server } from 'socket.io';
 import { join, dirname } from 'path';
+import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { setIo } from './game/GameEngine.js';
 import { registerSocketHandlers } from './socket/index.js';
 import adminRouter from './routes/admin.js';
+import { ogRouter, injectMeta } from './og/linkPreview.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT ?? 3001;
 const isDev = process.env.NODE_ENV !== 'production';
 
 const app = express();
+// Behind nginx on the same box: honor X-Forwarded-Proto/Host from loopback only
+app.set('trust proxy', 'loopback');
 const httpServer = createServer(app);
 
 const io = new Server(httpServer, {
@@ -29,12 +33,19 @@ registerSocketHandlers(io);
 
 app.get('/health', (_req, res) => res.json({ ok: true }));
 app.use('/admin', adminRouter);
+// Link-preview images (Open Graph cards)
+app.use(ogRouter);
 
 // Serve built client in production
 if (!isDev) {
   const clientDist = join(__dirname, '../client/dist');
-  app.use(express.static(clientDist));
-  app.get('*', (_req, res) => res.sendFile(join(clientDist, 'index.html')));
+  const indexHtml = readFileSync(join(clientDist, 'index.html'), 'utf8');
+  app.use(express.static(clientDist, { index: false }));
+  // Every page gets link-preview meta tags; room links (/K7QD) get an invite card
+  app.get('*', (req, res) => {
+    res.set('Cache-Control', 'no-cache');
+    res.type('html').send(injectMeta(indexHtml, req));
+  });
 }
 
 httpServer.listen(PORT, () => {
