@@ -30,7 +30,7 @@ export function metaFor(req) {
   const origin = originOf(req);
   const room = findRoom(req.path.slice(1));
 
-  let title = 'AcroParty — the late-night acronym party game';
+  let title = 'AcroParty — the acronym party game';
   let description = 'Get random letters, make up what they stand for, vote for the funniest answer, and win the night. Free, no download, play with friends on your phone.';
   let url = `${origin}/`;
   let image = `${origin}/og.jpg`;
