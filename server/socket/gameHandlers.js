@@ -5,7 +5,34 @@ import { GAME } from '../config.js';
 import { serializeRoom } from '../game/Room.js';
 import { log, roomLabel } from '../logger.js';
 
+// Emoji reactions float across everyone's screen; they are not stored in chat.
+export const REACTIONS = ['😂', '🔥', '👏', '💀', '🤯', '😍'];
+const REACTION_RATE_LIMIT_MS = 800;
+
 export function registerGameHandlers(io, socket) {
+  let lastReactionAt = 0;
+
+  // ── Emoji reaction ────────────────────────────────────────────────────────
+  socket.on('game:react', ({ emoji } = {}) => {
+    const room = RoomManager.getRoom(socket.roomCode);
+    if (!room || !REACTIONS.includes(emoji)) return;
+    const now = Date.now();
+    if (now - lastReactionAt < REACTION_RATE_LIMIT_MS) return;
+    lastReactionAt = now;
+
+    const nickname =
+      room.players.get(socket.id)?.nickname ??
+      room.pendingPlayers.get(socket.id) ??
+      room.spectators.get(socket.id);
+    if (!nickname) return;
+
+    io.to(room.code).emit('game:reaction', {
+      id: `${socket.id}_${now}`,
+      nickname,
+      emoji,
+    });
+  });
+
   // ── Start game ────────────────────────────────────────────────────────────
   socket.on('game:start', ({ totalRounds } = {}) => {
     const room = RoomManager.getRoom(socket.roomCode);
@@ -79,6 +106,7 @@ export function registerGameHandlers(io, socket) {
     room.currentRound = 0;
     room.currentRoundState = null;
     room.rounds = [];
+    room.gameStats = null;
     promotePendingPlayers(room);
     for (const p of room.players.values()) {
       p.score = 0;

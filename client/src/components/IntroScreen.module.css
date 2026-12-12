@@ -1,14 +1,18 @@
 .screen {
   position: fixed;
   inset: 0;
-  background: #000;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  gap: 18px;
   cursor: pointer;
   overflow: hidden;
   z-index: 9999;
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 50%, rgba(255, 61, 139, 0.16), transparent 70%),
+    radial-gradient(ellipse 90% 60% at 50% 110%, rgba(167, 123, 255, 0.25), transparent 70%),
+    var(--stage-0);
 }
 
 /* ── Swirl canvas ── */
@@ -26,185 +30,140 @@
   transition: opacity 0.5s ease;
 }
 
-/* ── Horizontal light burst (persists behind letters) ── */
+/* ── Light burst behind the sign ── */
 .burst {
   position: absolute;
-  width: 85%;
-  height: 110px;
+  width: 110vmax;
+  height: 110vmax;
   border-radius: 50%;
-  background: radial-gradient(
-    ellipse at center,
-    rgba(255, 255, 240, 0.75) 0%,
-    rgba(200, 215, 255, 0.35) 35%,
-    rgba(140, 160, 255, 0.12) 65%,
-    transparent 80%
-  );
-  z-index: 2;
-  animation: burstExpand 0.6s ease-out both;
+  background:
+    repeating-conic-gradient(from 0deg, rgba(255, 200, 61, 0.09) 0deg 8deg, transparent 8deg 20deg);
+  mask-image: radial-gradient(circle, #000 20%, transparent 65%);
+  -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 65%);
+  z-index: 0;
+  animation: burstIn 0.8s ease-out backwards, spin 40s linear infinite;
 }
 
-@keyframes burstExpand {
-  from { transform: scaleX(0); opacity: 0; }
-  to   { transform: scaleX(1); opacity: 1; }
-}
-
-/* ── Center lens flare star ── */
-.star {
-  position: absolute;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #fff;
-  z-index: 2;
-  box-shadow:
-    0 0 8px 4px #fff,
-    0 0 24px 10px rgba(200, 225, 255, 0.9),
-    /* horizontal rays */
-    -80px 0 30px 2px rgba(255, 255, 255, 0.35),
-    80px  0 30px 2px rgba(255, 255, 255, 0.35),
-    /* vertical rays */
-    0 -40px 18px 1px rgba(255, 255, 255, 0.25),
-    0  40px 18px 1px rgba(255, 255, 255, 0.25);
-  animation: starAppear 0.25s ease 0.5s both;
-}
-
-@keyframes starAppear {
-  from { opacity: 0; transform: scale(0); }
+@keyframes burstIn {
+  from { opacity: 0; transform: scale(0.3); }
   to   { opacity: 1; transform: scale(1); }
 }
 
-/* ── Blue oval wrapper (clips the light bar) ── */
-.ovalWrap {
-  position: absolute;
-  width: 700px;
-  height: 380px;
-  border-radius: 50%;
-  overflow: hidden;
-  z-index: 1;
-  animation: ovalExpand 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.3s both;
-}
+@keyframes spin { to { rotate: 360deg; } }
 
-@keyframes ovalExpand {
-  from { transform: scale(0); opacity: 0; }
-  to   { transform: scale(1); opacity: 1; }
-}
-
-/* ── Oval fill ── */
-.oval {
-  width: 100%;
-  height: 100%;
-  background: radial-gradient(ellipse at center, #1a1acc 0%, #000080 55%, #00004a 100%);
-  box-shadow:
-    0 0 60px rgba(0, 0, 200, 0.6),
-    0 0 120px rgba(0, 0, 150, 0.3);
-  display: flex;
-  align-items: center;
-  justify-content: center;
+/* ── The marquee sign ── */
+.sign {
   position: relative;
+  z-index: 3;
+  padding: 34px 44px 30px;
+  border-radius: 36px;
+  background: linear-gradient(170deg, #2b1663, #1a0c40);
+  border: 3px solid var(--gold);
+  box-shadow: 0 0 0 6px rgba(255, 200, 61, 0.12), 0 0 80px rgba(255, 200, 61, 0.3), 0 24px 60px rgba(0, 0, 0, 0.6);
+  animation: signIn 0.7s var(--ease-spring) backwards;
 }
 
-/* ── Horizontal light bar sweep ── */
-.lightBar {
+@keyframes signIn {
+  from { opacity: 0; transform: scale(0.6) rotate(-4deg); }
+  to   { opacity: 1; transform: scale(1) rotate(0); }
+}
+
+/* Chasing bulbs around the sign */
+.bulbs {
   position: absolute;
-  width: 100%;
-  height: 14px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    rgba(180, 220, 255, 0.4) 15%,
-    #ffffff 45%,
-    rgba(200, 230, 255, 0.95) 50%,
-    #ffffff 55%,
-    rgba(180, 220, 255, 0.4) 85%,
-    transparent 100%
-  );
-  filter: blur(2px);
-  box-shadow: 0 0 20px #fff, 0 0 50px rgba(150, 180, 255, 0.8);
-  transform-origin: left center;
-  animation:
-    barSweep 0.7s ease 0.4s both,
-    barFade  0.3s ease 1.15s forwards;
+  inset: 10px;
+  border-radius: 28px;
+  pointer-events: none;
+  background:
+    radial-gradient(circle, #fff6c8 2.5px, var(--gold) 3.5px, transparent 4.5px) 0 0 / 22px 22px repeat-x,
+    radial-gradient(circle, #fff6c8 2.5px, var(--gold) 3.5px, transparent 4.5px) 0 100% / 22px 22px repeat-x;
+  filter: drop-shadow(0 0 4px rgba(255, 200, 61, 0.9));
+  animation: bulbChase 0.9s steps(2) infinite;
 }
 
-@keyframes barSweep {
-  from { transform: scaleX(0); }
-  to   { transform: scaleX(1); }
+@keyframes bulbChase {
+  from { background-position: 0 0, 11px 100%; }
+  to   { background-position: 22px 0, -11px 100%; }
 }
 
-@keyframes barFade {
-  from { opacity: 1; }
-  to   { opacity: 0; }
-}
-
-/* ── Title ── */
 .titleWrap {
   position: relative;
   display: flex;
-  align-items: baseline;
-  gap: 0;
-  perspective: 600px;
-  margin-bottom: 16px;
-  z-index: 3;
-}
-
-.acro,
-.party {
-  display: inline-flex;
-  font-family: var(--font-display);
-  font-size: 110px;
-  font-weight: 900;
-  line-height: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
 }
 
 .acro {
-  color: #ff2200;
-  text-shadow:
-    0 0 20px rgba(255, 34, 0, 0.9),
-    0 0 50px rgba(255, 34, 0, 0.5),
-    3px 3px 0 #660000;
+  display: inline-flex;
+  gap: 12px;
 }
 
 .party {
-  color: #ffff00;
+  display: inline-flex;
+  font-family: var(--font-display);
+  font-size: 84px;
+  line-height: 1;
+  color: var(--pink);
   text-shadow:
-    0 0 20px rgba(255, 255, 0, 0.9),
-    0 0 50px rgba(255, 200, 0, 0.5),
-    3px 3px 0 #666600;
+    0 0 10px rgba(255, 255, 255, 0.6),
+    0 0 26px rgba(255, 61, 139, 0.95),
+    0 0 60px rgba(255, 61, 139, 0.6);
+  letter-spacing: 4px;
 }
 
 .letter {
   display: inline-block;
   opacity: 0;
-  animation: letterExplode 0.4s cubic-bezier(0.2, 0, 0.3, 1) forwards;
+  animation: neonOn 0.7s steps(1) forwards;
 }
 
-@keyframes letterExplode {
-  0%   { opacity: 0;   transform: scale(3.5) rotate(-10deg); filter: brightness(8) blur(2px); }
-  45%  { opacity: 1;   transform: scale(1.15) rotate(3deg);  filter: brightness(1.8) blur(0px); }
-  100% { opacity: 1;   transform: scale(1)   rotate(0deg);   filter: brightness(1)  blur(0px); }
+/* Neon tube flicker as each letter "switches on" */
+@keyframes neonOn {
+  0%   { opacity: 0; }
+  20%  { opacity: 1; }
+  30%  { opacity: 0.2; }
+  45%  { opacity: 1; }
+  55%  { opacity: 0.4; }
+  70%, 100% { opacity: 1; }
 }
 
-/* ── Subtitle ── */
 .subtitle {
   position: relative;
   z-index: 3;
   font-family: var(--font-display);
-  font-size: 22px;
-  letter-spacing: 4px;
-  color: var(--accent2);
-  text-shadow: 0 0 12px rgba(0, 255, 255, 0.7);
+  font-size: 18px;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--cyan);
+  text-shadow: 0 0 14px rgba(61, 224, 255, 0.7);
+  text-align: center;
+  padding: 0 16px;
   opacity: 0;
-  animation: subtitleFade 0.4s ease 0.9s forwards;
+  animation: subtitleFade 0.5s ease 1.1s forwards;
 }
+
+.tap {
+  position: relative;
+  z-index: 3;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  color: var(--ink-muted);
+  opacity: 0;
+  animation: subtitleFade 0.5s ease 2s forwards, tapPulse 1.6s ease-in-out 2.5s infinite;
+}
+
+@keyframes tapPulse { 50% { opacity: 0.4; } }
 
 @keyframes subtitleFade {
   from { opacity: 0; transform: translateY(6px); }
   to   { opacity: 1; transform: translateY(0); }
 }
 
-/* ── Mobile ── */
 @media (max-width: 600px) {
-  .ovalWrap { width: 95vw; height: 52vw; }
-  .acro, .party { font-size: 70px; }
-  .subtitle { font-size: 14px; letter-spacing: 2px; }
+  .sign { padding: 26px 22px 22px; border-radius: 26px; }
+  .acro { gap: 8px; }
+  .party { font-size: 13vw; letter-spacing: 2px; }
+  .subtitle { font-size: 13px; letter-spacing: 2px; }
 }

@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
+import LetterTile from './ui/LetterTile.jsx';
 import styles from './IntroScreen.module.css';
 
 const ACRO = 'ACRO'.split('');
@@ -7,7 +8,7 @@ const SWIRL_MS = 4000;
 const AUTO_ADVANCE_MS = 9500;
 
 const LETTER_POOL = 'ABCDEFGHIJKLMNOPRSTUVWY';
-const COLORS = ['#ff2200', '#ffff00', '#00ffff', '#ffffff', '#4488ff', '#ff8800'];
+const COLORS = ['#ff3d8b', '#ffc83d', '#3de0ff', '#4dffb0', '#a77bff', '#fff6dc'];
 
 function rndLetter() {
   return LETTER_POOL[Math.floor(Math.random() * LETTER_POOL.length)];
@@ -44,7 +45,8 @@ export default function IntroScreen({ onDone }) {
         y:         cy + Math.sin(angle) * dist,
         vx:        (Math.random() - 0.5) * 600,
         vy:        (Math.random() - 0.5) * 600,
-        size:      80 + Math.random() * 140,
+        size:      60 + Math.random() * 110,
+        tile:      Math.random() < 0.55,
         rotation:  Math.random() * Math.PI * 2,
         rotSpeed:  (Math.random() - 0.5) * 2.5,
         color:     COLORS[Math.floor(Math.random() * COLORS.length)],
@@ -101,13 +103,26 @@ export default function IntroScreen({ onDone }) {
         ctx.translate(p.x, p.y);
         ctx.rotate(p.rotation);
         ctx.globalAlpha  = alpha;
-        ctx.font         = `900 ${p.size}px Impact, 'Arial Narrow', Arial, sans-serif`;
+        ctx.font         = `${p.size * (p.tile ? 0.62 : 1)}px Bungee, Impact, 'Arial Black', sans-serif`;
         ctx.textAlign    = 'center';
         ctx.textBaseline = 'middle';
-        ctx.shadowBlur   = 10 + eased * 30;
-        ctx.shadowColor  = p.color;
-        ctx.fillStyle    = p.color;
-        ctx.fillText(p.char, 0, 0);
+        if (p.tile) {
+          // A chunky letter tile: edge, face, letter
+          const s2 = p.size / 2;
+          const r = p.size * 0.2;
+          ctx.shadowBlur  = 0;
+          ctx.fillStyle   = '#d9b45a';
+          roundRect(ctx, -s2, -s2 + p.size * 0.08, p.size, p.size, r);
+          ctx.fillStyle   = '#fff6dc';
+          roundRect(ctx, -s2, -s2, p.size, p.size, r);
+          ctx.fillStyle   = '#2a1650';
+          ctx.fillText(p.char, 0, p.size * 0.04);
+        } else {
+          ctx.shadowBlur   = 14 + eased * 30;
+          ctx.shadowColor  = p.color;
+          ctx.fillStyle    = p.color;
+          ctx.fillText(p.char, 0, 0);
+        }
         ctx.restore();
       }
 
@@ -116,9 +131,9 @@ export default function IntroScreen({ onDone }) {
         const ft   = (ct - 0.8) / 0.2;
         const rad  = 30 + 280 * ft;
         const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, rad);
-        grad.addColorStop(0,    `rgba(255, 255, 255, ${ft * 0.98})`);
-        grad.addColorStop(0.15, `rgba(220, 230, 255, ${ft * 0.8})`);
-        grad.addColorStop(0.4,  `rgba(160, 180, 255, ${ft * 0.45})`);
+        grad.addColorStop(0,    `rgba(255, 250, 235, ${ft * 0.98})`);
+        grad.addColorStop(0.15, `rgba(255, 220, 140, ${ft * 0.8})`);
+        grad.addColorStop(0.4,  `rgba(255, 61, 139, ${ft * 0.4})`);
         grad.addColorStop(1,    'transparent');
         ctx.globalAlpha = 1;
         ctx.fillStyle   = grad;
@@ -144,32 +159,38 @@ export default function IntroScreen({ onDone }) {
       />
       {phase === 'reveal' && (
         <>
-          <div className={styles.ovalWrap}>
-            <div className={styles.oval}>
-              <div className={styles.lightBar} />
+          <div className={styles.burst} />
+          <div className={styles.sign}>
+            <div className={styles.bulbs} aria-hidden="true" />
+            <div className={styles.titleWrap}>
+              <span className={styles.acro}>
+                {ACRO.map((l, i) => (
+                  <LetterTile key={i} letter={l} size="xl" drop delay={i * 110} tilt={[-5, 3, -3, 5][i]} />
+                ))}
+              </span>
+              <span className={styles.party}>
+                {PARTY.map((l, i) => (
+                  <span key={i} className={styles.letter} style={{ animationDelay: `${600 + i * 80}ms` }}>
+                    {l}
+                  </span>
+                ))}
+              </span>
             </div>
           </div>
-          <div className={styles.burst} />
-          <div className={styles.star} />
-          <div className={styles.titleWrap}>
-            <span className={styles.acro}>
-              {ACRO.map((l, i) => (
-                <span key={i} className={styles.letter} style={{ animationDelay: `${i * 60}ms` }}>
-                  {l}
-                </span>
-              ))}
-            </span>
-            <span className={styles.party}>
-              {PARTY.map((l, i) => (
-                <span key={i} className={styles.letter} style={{ animationDelay: `${(ACRO.length + i) * 60}ms` }}>
-                  {l}
-                </span>
-              ))}
-            </span>
-          </div>
-          <div className={styles.subtitle}>THE ACRONYM PARTY GAME</div>
+          <div className={styles.subtitle}>The late-night acronym game show</div>
+          <div className={styles.tap}>tap anywhere to enter</div>
         </>
       )}
     </div>
   );
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  if (ctx.roundRect) {
+    ctx.roundRect(x, y, w, h, r);
+  } else {
+    ctx.rect(x, y, w, h);
+  }
+  ctx.fill();
 }
