@@ -2,15 +2,18 @@ import { useState, useRef, useEffect } from 'react';
 import { useGame } from '../../context/GameContext.jsx';
 import socket from '../../socket/socketClient.js';
 import { EVENTS } from '../../socket/events.js';
+import { playerColor } from '../../utils/playerColor.js';
+import { IconSend } from '../ui/Icons.jsx';
 import styles from './ChatPanel.module.css';
 
 export default function ChatPanel() {
   const { state } = useGame();
   const [input, setInput] = useState('');
-  const bottomRef = useRef(null);
+  const listRef = useRef(null);
 
   useEffect(() => {
-    bottomRef.current?.scrollIntoView({ behavior: 'smooth' });
+    const el = listRef.current;
+    if (el) el.scrollTo({ top: el.scrollHeight, behavior: 'smooth' });
   }, [state.chatMessages]);
 
   function send(e) {
@@ -20,38 +23,62 @@ export default function ChatPanel() {
     setInput('');
   }
 
+  const myId = state.me?.socketId;
+  const myNick = state.me?.nickname;
+
   return (
     <div className={styles.panel}>
-      <div className={styles.watermark}>Chat</div>
       <div className={styles.header}>
-        <span>Chat</span>
+        <span className={styles.title}>Green Room</span>
+        <span className={styles.sub}>chat</span>
       </div>
-      <div className={styles.messages}>
-        {state.chatMessages.map(msg => (
-          <div
-            key={msg.id}
-            className={`${styles.msg} ${msg.isSystem ? styles.system : ''} ${
-              msg.senderSocketId === state.me?.socketId ? styles.mine : ''
-            }`}
-          >
-            {!msg.isSystem && (
-              <span className={styles.nick}>&lt;{msg.nickname}&gt;</span>
-            )}
-            <span className={styles.text}>{msg.text}</span>
-          </div>
-        ))}
-        <div ref={bottomRef} />
+      <div className={styles.messages} ref={listRef}>
+        {state.chatMessages.length === 0 && (
+          <p className={styles.empty}>Say hi 👋 — trash talk is encouraged.</p>
+        )}
+        {state.chatMessages.map((msg, i) => {
+          if (msg.isSystem) {
+            return (
+              <div key={msg.id} className={styles.system}>
+                <span>{msg.text}</span>
+              </div>
+            );
+          }
+          const prev = state.chatMessages[i - 1];
+          const grouped = prev && !prev.isSystem && prev.nickname === msg.nickname;
+          const mine = msg.senderSocketId === myId || (!msg.senderSocketId && msg.nickname === myNick);
+          const c = playerColor(msg.nickname);
+          return (
+            <div
+              key={msg.id}
+              className={`${styles.msg} ${mine ? styles.mine : ''} ${grouped ? styles.grouped : ''}`}
+            >
+              {!grouped && !mine && (
+                <span className={styles.nick} style={{ color: c.bg }}>{msg.nickname}</span>
+              )}
+              <span
+                className={styles.bubble}
+                style={mine ? undefined : { '--edge': c.bg }}
+              >
+                {msg.text}
+              </span>
+            </div>
+          );
+        })}
       </div>
       <form className={styles.form} onSubmit={send}>
         <input
           className={styles.input}
           value={input}
           onChange={e => setInput(e.target.value)}
-          placeholder="Say something..."
+          placeholder="Say something…"
           maxLength={200}
           autoComplete="off"
+          aria-label="Chat message"
         />
-        <button type="submit" disabled={!input.trim()}>Send</button>
+        <button type="submit" className={styles.sendBtn} disabled={!input.trim()} aria-label="Send">
+          <IconSend width={18} height={18} />
+        </button>
       </form>
     </div>
   );
