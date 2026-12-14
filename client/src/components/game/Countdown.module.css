@@ -1,44 +1,74 @@
 .wrap {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex: 1;
-  justify-content: flex-end;
+  --ring: 84px;
+  position: relative;
+  flex: none;
+  width: var(--ring);
+  height: var(--ring);
+  display: grid;
+  place-items: center;
+  color: var(--cyan);
 }
 
-.bar {
+.svg {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  max-width: 160px;
-  height: 10px;
-  background: #1a0a0a;
-  border: 1px solid #440000;
-  border-radius: 2px;
-  overflow: hidden;
-  flex-shrink: 0;
+  height: 100%;
+  transform: rotate(-90deg);
+  overflow: visible;
+}
+
+.track {
+  fill: rgba(10, 4, 28, 0.55);
+  stroke: rgba(255, 255, 255, 0.08);
+  stroke-width: 9;
 }
 
 .fill {
-  height: 100%;
-  background: var(--danger);
-  transition: width 1s linear;
-  border-radius: 2px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 9;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 1s linear, stroke 300ms;
+  filter: drop-shadow(0 0 6px currentColor);
 }
 
 .number {
+  position: relative;
   font-family: var(--font-display);
-  font-size: 28px;
-  color: var(--text);
-  min-width: 36px;
-  text-align: right;
+  font-size: calc(var(--ring) * 0.36);
   line-height: 1;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
 }
+
+.label {
+  position: absolute;
+  bottom: -18px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--ink-muted);
+  white-space: nowrap;
+}
+
+.urgent { color: var(--coral); }
 
 .urgent .number {
-  color: var(--danger);
-  animation: pulse 0.5s ease-in-out infinite alternate;
+  color: var(--coral);
+  animation: pulse-glow 1s ease-in-out infinite;
 }
 
-@keyframes pulse {
-  from { transform: scale(1); }
-  to   { transform: scale(1.15); }
+.critical .number {
+  animation: tick 1s var(--ease-spring);
+}
+
+@keyframes tick {
+  0%   { transform: scale(1.5); }
+  100% { transform: scale(1); }
+}
+
+@media (max-width: 480px) {
+  .wrap { --ring: 66px; }
 }

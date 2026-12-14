@@ -123,6 +123,12 @@ export function GameProvider({ children }) {
     on(EVENTS.GAME_VOTE_COUNT, payload =>
       dispatch({ type: 'VOTE_COUNT', payload }));
 
+    // Reactions are transient — fan them out to whoever is listening
+    // (ReactionLayer) rather than storing them in the reducer.
+    on(EVENTS.GAME_REACTION, payload => {
+      window.dispatchEvent(new CustomEvent('acroparty:reaction', { detail: payload }));
+    });
+
     on(EVENTS.CHAT_MESSAGE_IN, payload =>
       dispatch({ type: 'CHAT_MESSAGE', payload }));
 

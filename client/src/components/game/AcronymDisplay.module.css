@@ -1,37 +1,20 @@
 .container {
   display: flex;
   justify-content: center;
-  gap: 6px;
-  flex-wrap: wrap;
-  padding: 16px 0;
+  flex-wrap: nowrap;
+  gap: 12px;
+  padding: 10px 0 4px;
+  min-height: 110px;
 }
 
-.letter {
-  font-family: var(--font-display);
-  font-size: 96px;
-  font-weight: 900;
-  color: var(--danger);
-  text-shadow:
-    0 0 20px rgba(255, 34, 0, 0.8),
-    0 0 40px rgba(255, 34, 0, 0.4),
-    2px 2px 0 #660000;
-  line-height: 1;
-  text-align: center;
-  opacity: 0;
-  animation: letterDrop 0.3s ease forwards;
+.long { gap: 8px; }
+
+.slot,
+.slotHidden {
+  display: inline-flex;
+  justify-content: center;
 }
 
-@keyframes letterDrop {
-  from {
-    opacity: 0;
-    transform: translateY(-30px) scale(1.4);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-@media (max-width: 600px) {
-  .letter { font-size: 60px; }
+@media (max-width: 480px) {
+  .container { gap: 6px; min-height: 90px; }
 }

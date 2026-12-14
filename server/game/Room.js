@@ -41,6 +41,9 @@ export function createRoom({ code, hostSocketId, name = null, isPublic = false }
     // Array of completed round summaries
     rounds: [],
 
+    // Per-game tallies for end-of-game awards (see GameEngine.createGameStats)
+    gameStats: null,
+
     // Chat history
     chat: [],
   };

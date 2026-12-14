@@ -34,11 +34,76 @@ function schedulePhase(room, nextPhase, delayMs) {
   }, delayMs);
 }
 
+// Per-game tallies used for the end-of-game awards
+export function createGameStats() {
+  return {
+    bestAnswer: null,          // { nickname, text, votes, acronym }
+    speedBonuses: new Map(),   // nickname → count
+    roundWins: new Map(),      // nickname → count
+    goodPicks: new Map(),      // nickname → votes cast for a round winner
+  };
+}
+
+function bump(map, key, by = 1) {
+  map.set(key, (map.get(key) ?? 0) + by);
+}
+
+function topOf(map) {
+  let best = null;
+  for (const [nickname, count] of map) {
+    if (count > 0 && (!best || count > best.count)) best = { nickname, count };
+  }
+  return best;
+}
+
+function buildAwards(stats) {
+  if (!stats) return [];
+  const awards = [];
+  if (stats.bestAnswer) {
+    const b = stats.bestAnswer;
+    awards.push({
+      key: 'best',
+      title: 'Answer of the Night',
+      nickname: b.nickname,
+      detail: `"${b.text}" (${b.acronym}) · ${b.votes} vote${b.votes === 1 ? '' : 's'}`,
+    });
+  }
+  const wins = topOf(stats.roundWins);
+  if (wins) {
+    awards.push({
+      key: 'wins',
+      title: 'Crowd Favorite',
+      nickname: wins.nickname,
+      detail: `Won ${wins.count} round${wins.count === 1 ? '' : 's'}`,
+    });
+  }
+  const speed = topOf(stats.speedBonuses);
+  if (speed) {
+    awards.push({
+      key: 'speed',
+      title: 'Speed Demon',
+      nickname: speed.nickname,
+      detail: `${speed.count} speed bonus${speed.count === 1 ? '' : 'es'}`,
+    });
+  }
+  const picks = topOf(stats.goodPicks);
+  if (picks) {
+    awards.push({
+      key: 'picks',
+      title: 'Golden Gut',
+      nickname: picks.nickname,
+      detail: `Backed the winner ${picks.count} time${picks.count === 1 ? '' : 's'}`,
+    });
+  }
+  return awards;
+}
+
 // ─── Public API ───────────────────────────────────────────────────────────────
 
 export function startGame(room) {
   room.currentRound = 0;
   room.rounds = [];
+  room.gameStats = createGameStats();
   // Reset scores
   for (const p of room.players.values()) {
     p.score = 0;
@@ -96,6 +161,7 @@ export function transitionPhase(room, phase) {
 
   switch (phase) {
     case 'submission': {
+      rs.submissionStartedAt = now;
       emit(room, 'game:phase_change', {
         phase: 'submission',
         round: rs.roundNumber,
@@ -220,6 +286,7 @@ export function transitionPhase(room, phase) {
         phase: 'game_over',
         finalScores,
         mvp,
+        awards: buildAwards(room.gameStats),
       });
       log('GAME_OVER', { room: roomLabel(room), winner: mvp?.nickname ?? 'none', score: mvp?.score ?? 0 });
       RoomManager.touch(room);
@@ -266,6 +333,7 @@ function calculateScores(room) {
   // Winner's Bonus recipient: most votes; tie → earliest submitter
   // Penalty: if that player didn't vote, they forfeit the Winner's Bonus
   let winnersBonusRecipient = null;
+  let forfeitedSocketId = null;
   if (winnerSocketIds.size > 0) {
     let earliest = Infinity;
     for (const socketId of winnerSocketIds) {
@@ -277,6 +345,7 @@ function calculateScores(room) {
     }
     const winner = room.players.get(winnersBonusRecipient);
     if (winner && !winner.hasVoted) {
+      forfeitedSocketId = winnersBonusRecipient;
       winnersBonusRecipient = null; // forfeited for not voting
     }
   }
@@ -289,13 +358,11 @@ function calculateScores(room) {
     const votes = voteCounts.get(socketId) ?? 0;
     let delta = votes * SCORING.VOTES_PER_VOTE_RECEIVED;
 
-    if (socketId === speedBonusRecipient) {
-      delta += SCORING.SPEED_BONUS_POINTS;
-    }
-
-    if (socketId === winnersBonusRecipient) {
-      delta += rs.acronym.length * SCORING.WINNERS_BONUS_PER_LETTER;
-    }
+    const speedBonus = socketId === speedBonusRecipient ? SCORING.SPEED_BONUS_POINTS : 0;
+    const winnersBonus = socketId === winnersBonusRecipient
+      ? rs.acronym.length * SCORING.WINNERS_BONUS_PER_LETTER
+      : 0;
+    delta += speedBonus + winnersBonus;
 
     p.score += delta;
     scoreDelta[p.nickname] = (scoreDelta[p.nickname] ?? 0) + delta;
@@ -313,6 +380,14 @@ function calculateScores(room) {
       text: sub.text,
       votes,
       isWinner: winnerSocketIds.has(socketId),
+      // Breakdown for the results screen (optional fields for clients)
+      speedBonus,
+      winnersBonus,
+      forfeited: forfeitedSocketId === socketId,
+      votedForWinner: false,
+      submitSeconds: rs.submissionStartedAt
+        ? Math.max(0, Math.round((sub.submittedAt - rs.submissionStartedAt) / 1000))
+        : null,
     });
   }
 
@@ -324,6 +399,9 @@ function calculateScores(room) {
       if (voter) {
         voter.score += SCORING.VOTED_FOR_WINNER_BONUS;
         scoreDelta[voter.nickname] = (scoreDelta[voter.nickname] ?? 0) + SCORING.VOTED_FOR_WINNER_BONUS;
+        const entry = answerList.find(a => a.socketId === voterSocketId);
+        if (entry) entry.votedForWinner = true;
+        if (room.gameStats) bump(room.gameStats.goodPicks, voter.nickname);
       }
     }
   }
@@ -342,6 +420,18 @@ function calculateScores(room) {
   );
 
   const roundWinner = answerList.find(a => a.isWinner) ?? null;
+
+  // Per-game tallies for end-of-game awards
+  const stats = room.gameStats;
+  if (stats) {
+    for (const a of answerList) {
+      if (a.speedBonus) bump(stats.speedBonuses, a.nickname);
+      if (a.isWinner) bump(stats.roundWins, a.nickname);
+      if (a.votes > 0 && (!stats.bestAnswer || a.votes > stats.bestAnswer.votes)) {
+        stats.bestAnswer = { nickname: a.nickname, text: a.text, votes: a.votes, acronym: rs.acronym };
+      }
+    }
+  }
 
   return { answers: answerList, scoreDelta, currentScores, roundWinner };
 }
@@ -363,7 +453,8 @@ export function handleSubmit(room, socketId, text) {
   const total = activePlayers(room).length;
   const count = rs.submissions.size;
   const allSubmitted = count >= total;
-  emit(room, 'game:submission_count', { count, total, allSubmitted });
+  const readySocketIds = [...rs.submissions.keys()];
+  emit(room, 'game:submission_count', { count, total, allSubmitted, readySocketIds });
 
   // If everyone submitted, advance early after a short buffer
   if (allSubmitted) {
@@ -390,7 +481,8 @@ export function handleVote(room, voterSocketId, anonId) {
 
   const total = activePlayers(room).length;
   const count = rs.votes.size;
-  emit(room, 'game:vote_count', { count, total });
+  const readySocketIds = [...rs.votes.keys()];
+  emit(room, 'game:vote_count', { count, total, readySocketIds });
 
   if (count >= activePlayers(room).length) {
     transitionPhase(room, 'results');
@@ -515,6 +607,12 @@ export function handleReconnect(room, oldId, newId) {
     for (const [anonId, sid] of rs.anonMap) {
       if (sid === oldId) rs.anonMap.set(anonId, newId);
     }
+  }
+
+  // Their earlier chat messages carry the old socket id; re-point them so the
+  // chat history sent on rejoin still shows those messages as theirs.
+  for (const msg of room.chat) {
+    if (msg.senderSocketId === oldId) msg.senderSocketId = newId;
   }
 
   const wasHost = room.hostSocketId === oldId;

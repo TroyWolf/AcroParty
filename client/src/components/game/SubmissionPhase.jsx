@@ -3,18 +3,31 @@ import { useGame } from '../../context/GameContext.jsx';
 import socket from '../../socket/socketClient.js';
 import { EVENTS } from '../../socket/events.js';
 import AcronymDisplay from './AcronymDisplay.jsx';
-import Countdown from './Countdown.jsx';
+import PhaseHeader from './PhaseHeader.jsx';
+import ReadyStrip from './ReadyStrip.jsx';
 import { useCountdown } from '../../hooks/useCountdown.js';
+import { buzz } from '../../utils/haptics.js';
+import { playSfx } from '../../utils/sfx.js';
 import styles from './SubmissionPhase.module.css';
+
+const PROMPTS = [
+  'What does it stand for?',
+  'Make it make sense.',
+  'Go on, be brilliant.',
+  'Funny beats accurate.',
+  'The crowd is waiting…',
+];
 
 export default function SubmissionPhase() {
   const { state, dispatch } = useGame();
-  const { round, hasSubmitted, me, error } = state;
+  const { round, hasSubmitted, me, error, mySubmission } = state;
   const [text, setText] = useState('');
   const inputRef = useRef(null);
   const countdownSfxRef = useRef(null);
   const countdownPlayedRef = useRef(false);
   const remaining = useCountdown(round.phaseEndsAt);
+  const [prompt] = useState(() => PROMPTS[Math.floor(Math.random() * PROMPTS.length)]);
+  const [typing, setTyping] = useState(false);
 
   useEffect(() => {
     countdownSfxRef.current = new Audio('/sounds/countdown-5s.mp3');
@@ -34,14 +47,24 @@ export default function SubmissionPhase() {
     if (!hasSubmitted) inputRef.current?.focus();
   }, [hasSubmitted]);
 
+  // Clear the draft at the start of each new round
+  useEffect(() => { setText(''); }, [round.acronym, round.roundNumber]);
+
+  const isWatcher = me?.isSpectator || me?.isPending;
+  const letters = round.acronym?.split('') ?? [];
+  const words = text.trim().split(/\s+/).filter(Boolean);
+  const wordCount = words.length;
+  const wordCountMatch = wordCount === letters.length;
+
   function handleSubmit(e) {
     e.preventDefault();
-    if (!text.trim() || hasSubmitted || me?.isSpectator) return;
+    if (!text.trim() || hasSubmitted || isWatcher || !wordCountMatch) return;
     const trimmed = text.trim();
     dispatch({ type: 'MY_SUBMISSION', payload: trimmed });
     dispatch({ type: 'CLEAR_ERROR' });
     socket.emit(EVENTS.GAME_SUBMIT, { text: trimmed });
-    new Audio('/sounds/submission.mp3').play().catch(() => {});
+    playSfx('/sounds/submission.mp3');
+    buzz([10, 40, 20]);
   }
 
   function handleTextChange(e) {
@@ -49,91 +72,104 @@ export default function SubmissionPhase() {
     if (error) dispatch({ type: 'CLEAR_ERROR' });
   }
 
-  const letters = round.acronym?.split('') ?? [];
-  const wordCount = text.trim().split(/\s+/).filter(Boolean).length;
-  const wordCountMatch = wordCount === letters.length;
-
   const allSubmitted = round.submissionCount?.allSubmitted;
   const timeUp = round.timeUp;
-  const endingMessage = allSubmitted
-    ? 'All answers in! Voting starts in 3 seconds.'
+  const ending = allSubmitted
+    ? { title: 'All answers in!', sub: 'Voting starts in 3…' }
     : timeUp
-    ? 'Time is up! Voting starts in 3 seconds.'
+    ? { title: 'Pencils down!', sub: 'Voting starts in 3…' }
     : null;
+
+  const writing = !ending && !hasSubmitted && !isWatcher;
+  const critical = writing && remaining > 0 && remaining <= 5;
+
+  const firstLetter = (w) => w.replace(/^[^\p{L}\p{N}]+/u, '')[0]?.toUpperCase();
+  const mismatches = words.filter((w, i) => i < letters.length && firstLetter(w) !== letters[i]).length;
+  const wordHint = wordCount === 0
+    ? `${letters.length} words, one per letter`
+    : wordCountMatch && mismatches > 0
+    ? `Heads up: ${mismatches} word${mismatches > 1 ? 's don’t' : ' doesn’t'} match the letters`
+    : wordCountMatch
+    ? 'Looks good — send it!'
+    : wordCount < letters.length
+    ? `${letters.length - wordCount} more word${letters.length - wordCount > 1 ? 's' : ''}`
+    : `${wordCount - letters.length} word${wordCount - letters.length > 1 ? 's' : ''} too many`;
 
   return (
     <div className={styles.wrap}>
-      <div className={styles.header}>
-        <Countdown phaseEndsAt={round.phaseEndsAt} total={60} />
+      {critical && <div className={styles.edgeGlow} aria-hidden="true" />}
+
+      <PhaseHeader
+        kicker={`Round ${round.roundNumber} of ${round.totalRounds}`}
+        title={isWatcher ? 'Writers’ room' : hasSubmitted ? 'Locked in!' : 'Write it!'}
+        subtitle={isWatcher ? 'Players are cooking up answers…' : hasSubmitted ? 'Sit tight while the others finish.' : prompt}
+        phaseEndsAt={ending ? null : round.phaseEndsAt}
+        total={60}
+        accent={hasSubmitted ? 'mint' : 'gold'}
+        compact={typing && writing}
+      />
+
+      <div className={styles.board}>
+        <AcronymDisplay acronym={round.acronym} words={writing ? words : undefined} />
       </div>
 
-      {!(me?.isSpectator || me?.isPending) && (
-        <p className={styles.instructions}>Submit your answer!</p>
-      )}
-
-      <AcronymDisplay acronym={round.acronym} />
-
-      {endingMessage && (
-        <p className={styles.endingMessage}>{endingMessage}</p>
-      )}
-
-      {!endingMessage && (me?.isSpectator || me?.isPending) ? (
-        <div className={styles.spectatorNote}>
-          {me?.isPending ? (
-            <p>You&apos;ll join as a player next round.</p>
-          ) : (
-            <>
-              <p>Spectating</p>
-              {round.submissionCount && (
-                <p className={styles.count}>
-                  {round.submissionCount.count} / {round.submissionCount.total} submitted
-                </p>
-              )}
-            </>
-          )}
+      {ending ? (
+        <div className={styles.ending}>
+          <span className={styles.endingTitle}>{ending.title}</span>
+          <span className={styles.endingSub}>{ending.sub}</span>
         </div>
-      ) : !endingMessage && hasSubmitted ? (
-        <div className={styles.submitted}>
-          <p className={styles.submittedText}>Answer submitted!</p>
-          <p className={styles.waiting}>
-            Waiting for other players
-            <span className="blink">...</span>
-          </p>
-          {round.submissionCount && (
-            <p className={styles.count}>
-              {round.submissionCount.count} / {round.submissionCount.total} submitted
-            </p>
-          )}
-        </div>
-      ) : !endingMessage && !(me?.isSpectator || me?.isPending) ? (
+      ) : writing ? (
         <form onSubmit={handleSubmit} className={styles.form}>
-          <div className={styles.inputRow}>
+          <div className={`${styles.inputShell} ${wordCountMatch ? styles.inputReady : ''}`}>
             <input
               ref={inputRef}
               className={styles.input}
               value={text}
               onChange={handleTextChange}
-              placeholder={`${letters.length} words...`}
+              onFocus={() => setTyping(true)}
+              onBlur={() => setTyping(false)}
+              placeholder={letters.length ? `${letters.join('… ')}…` : 'Your answer…'}
               maxLength={150}
               autoComplete="off"
+              autoCapitalize="words"
+              enterKeyHint="send"
+              aria-label="Your answer"
             />
             <button
               type="submit"
-              className="primary"
+              className={`primary ${styles.submitBtn}`}
               disabled={!wordCountMatch}
+              onMouseDown={e => e.preventDefault() /* keep the keyboard open */}
             >
-              Submit
+              Lock it in
             </button>
           </div>
           <div className={styles.meta}>
-            <span className={wordCountMatch ? styles.matchOk : styles.matchWarn}>
-              {wordCount} / {letters.length} words
+            <span className={wordCountMatch ? (mismatches ? styles.matchSoft : styles.matchOk) : styles.matchWarn}>
+              <span className={styles.wordDots}>
+                {letters.map((_, i) => (
+                  <i key={i} className={i < wordCount ? (wordCount > letters.length ? styles.dotOver : styles.dotOn) : ''} />
+                ))}
+              </span>
+              {wordHint}
             </span>
             <span className={styles.charCount}>{text.length}/150</span>
           </div>
           {error && <p className="error-msg">{error}</p>}
         </form>
+      ) : hasSubmitted ? (
+        <div className={styles.envelope}>
+          <span className={styles.envelopeLabel}>Your answer</span>
+          <p className={styles.envelopeText}>“{mySubmission}”</p>
+          <span className={styles.stamp}>Locked in</span>
+        </div>
+      ) : isWatcher ? (
+        <div className={styles.watcher}>
+          {me?.isPending ? 'You’ll get your own letters next round. Watch and learn 👀' : 'You’re in the audience 🍿'}
+        </div>
       ) : null}
+
+      {!ending && (hasSubmitted || isWatcher) && <ReadyStrip verb="answered" />}
     </div>
   );
 }
