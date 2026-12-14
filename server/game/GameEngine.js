@@ -609,6 +609,12 @@ export function handleReconnect(room, oldId, newId) {
     }
   }
 
+  // Their earlier chat messages carry the old socket id; re-point them so the
+  // chat history sent on rejoin still shows those messages as theirs.
+  for (const msg of room.chat) {
+    if (msg.senderSocketId === oldId) msg.senderSocketId = newId;
+  }
+
   const wasHost = room.hostSocketId === oldId;
   if (wasHost) room.hostSocketId = newId;
 
