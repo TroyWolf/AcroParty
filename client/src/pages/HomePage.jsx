@@ -4,6 +4,7 @@ import socket from '../socket/socketClient.js';
 import { EVENTS } from '../socket/events.js';
 import LetterTile from '../components/ui/LetterTile.jsx';
 import Avatar from '../components/ui/Avatar.jsx';
+import ScoringHelpButton from '../components/ui/ScoringHelp.jsx';
 import { IconMusic, IconMusicOff, IconRefresh, IconPerson } from '../components/ui/Icons.jsx';
 import styles from './HomePage.module.css';
 
@@ -320,6 +321,9 @@ export default function HomePage({ urlCode = null, muted, toggleMute }) {
             <span>Votes, speed bonus and winner’s bonus.</span>
           </li>
         </ol>
+        <div className={styles.howMore}>
+          <ScoringHelpButton variant="link">Full scoring rules and awards</ScoringHelpButton>
+        </div>
       </section>
 
       <footer className={styles.footer}>AcroParty · a tribute to the classic acronym game</footer>
