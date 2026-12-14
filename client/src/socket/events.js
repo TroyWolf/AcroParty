@@ -12,6 +12,7 @@ export const EVENTS = {
   GAME_SUBMIT:        'game:submit',
   GAME_VOTE:          'game:vote',
   GAME_PLAY_AGAIN:    'game:play_again',
+  GAME_REACT:         'game:react',
 
   // Chat — client → server
   CHAT_MESSAGE:       'chat:message',
@@ -36,6 +37,7 @@ export const EVENTS = {
   GAME_SUBMISSION_TIME_UP:  'game:submission_time_up',
   GAME_VOTE_ACK:          'game:vote_ack',
   GAME_VOTE_COUNT:        'game:vote_count',
+  GAME_REACTION:          'game:reaction',
 
   // Chat — server → client
   CHAT_MESSAGE_IN:    'chat:message',

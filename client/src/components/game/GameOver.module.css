@@ -1,120 +1,248 @@
 .wrap {
+  max-width: 760px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  padding: 26px 18px 34px;
+}
+
+.header {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 24px;
-  padding: 32px;
-  height: 100%;
-  overflow-y: auto;
+  gap: 6px;
+  text-align: center;
+}
+
+.kicker {
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--pink);
 }
 
 .title {
-  font-size: 64px;
-  color: var(--accent);
-  text-shadow: 0 0 30px var(--accent);
-  letter-spacing: 8px;
-  animation: zoomIn 0.5s ease;
+  font-size: clamp(28px, 6.5vw, 46px);
+  color: var(--gold);
+  text-shadow: 0 0 32px rgba(255, 200, 61, 0.55), 0 4px 0 rgba(0, 0, 0, 0.3);
+  animation: pop-in 700ms var(--ease-spring) backwards;
+  animation-delay: 1500ms;
 }
 
-.mvp {
-  background: linear-gradient(135deg, #333300, #666600);
-  border: 3px solid var(--accent);
-  border-radius: var(--radius);
-  padding: 20px 32px;
-  text-align: center;
+.sub {
+  color: var(--ink-dim);
+  font-weight: 600;
+}
+
+/* ── Podium ── */
+.podium {
+  display: grid;
+  grid-template-columns: 1fr 1.15fr 1fr;
+  align-items: end;
+  gap: 10px;
+  max-width: 520px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.slot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.podPerson {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+  animation: pop-in 600ms var(--ease-spring) backwards;
+  animation-delay: calc(var(--rise-delay) + 350ms);
+}
+
+.bigCrown {
+  font-size: 36px;
+  line-height: 1;
+  margin-bottom: -4px;
+  animation: bob 1.6s ease-in-out infinite;
+  filter: drop-shadow(0 0 12px rgba(255, 200, 61, 0.8));
+}
+
+.podName {
+  max-width: 100%;
+  font-weight: 800;
+  font-size: 15px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.podScore {
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--ink);
+}
+
+.podScore small {
+  font-family: var(--font-main);
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.block {
+  width: 100%;
+  display: grid;
+  place-items: start center;
+  padding-top: 10px;
+  border-radius: var(--radius) var(--radius) 4px 4px;
+  transform-origin: bottom;
+  animation: rise-block 700ms var(--ease-spring) backwards;
+  animation-delay: var(--rise-delay);
+}
+
+@keyframes rise-block {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+
+.blockNum {
+  font-family: var(--font-display);
+  font-size: 34px;
+  color: rgba(0, 0, 0, 0.35);
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+}
+
+.first .block {
+  height: 150px;
+  background: linear-gradient(180deg, #ffe07a, var(--gold) 40%, #d99600);
+  box-shadow: 0 0 46px rgba(255, 200, 61, 0.45);
+}
+
+.second .block {
+  height: 110px;
+  background: linear-gradient(180deg, #e8f4ff, #b9cbe0 40%, #8295b3);
+}
+
+.third .block {
+  height: 80px;
+  background: linear-gradient(180deg, #ffc9a0, #e08c4f 40%, #a85a26);
+}
+
+.slotEmpty { visibility: hidden; }
+
+/* ── Everyone else ── */
+.rest {
+  list-style: none;
   display: flex;
   flex-direction: column;
   gap: 6px;
+  max-width: 520px;
   width: 100%;
-  max-width: 400px;
+  margin: 0 auto;
+  animation: rise-in 500ms var(--ease-out) backwards;
+  animation-delay: 1700ms;
 }
 
-.mvpLabel {
-  font-size: 11px;
-  color: var(--accent);
-  text-transform: uppercase;
-  letter-spacing: 4px;
-}
-
-.mvpName {
-  font-size: 36px;
-  color: var(--accent);
-  font-family: var(--font-display);
-}
-
-.mvpScore {
-  color: var(--text-dim);
-  font-size: 18px;
-}
-
-.scoreboard {
-  background: var(--bg-dark);
-  border: 2px solid var(--border);
-  border-radius: var(--radius);
-  padding: 16px;
-  width: 100%;
-  max-width: 400px;
-}
-
-.scoreTitle {
-  font-size: 11px;
-  color: var(--text-muted);
-  text-transform: uppercase;
-  letter-spacing: 2px;
-  margin-bottom: 12px;
-}
-
-.scoreRow {
+.restRow {
   display: flex;
   align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: var(--radius);
+  background: var(--glass);
+  border: 1px solid var(--line);
+}
+
+.mine { border-color: var(--gold); background: rgba(255, 200, 61, 0.1); }
+
+.restRank {
+  width: 22px;
+  font-family: var(--font-display);
+  color: var(--ink-muted);
+}
+
+.restName { flex: 1; font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.restScore { font-family: var(--font-display); }
+
+/* ── Awards ── */
+.awards {
+  display: flex;
+  flex-direction: column;
   gap: 12px;
-  padding: 8px 0;
-  border-bottom: 1px solid var(--bg-panel);
 }
 
-.scoreRow.mine {
-  color: var(--accent2);
+.awardsTitle {
+  text-align: center;
+  font-size: 16px;
+  color: var(--cyan);
 }
 
-.rank {
-  width: 32px;
-  font-size: 18px;
+.awardGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 10px;
 }
 
-.name { flex: 1; }
+.award {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 14px 12px;
+  text-align: center;
+  border-radius: var(--radius-lg);
+  background: var(--glass);
+  border: 1px solid var(--line);
+  animation: pop-in 500ms var(--ease-spring) backwards;
+}
 
-.score {
-  color: var(--accent2);
-  font-weight: bold;
+.awardIcon { font-size: 28px; }
+
+.awardTitle {
+  font-family: var(--font-display);
+  font-size: 13px;
+  color: var(--gold);
+}
+
+.awardWho {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 800;
+}
+
+.awardDetail {
+  font-size: 12px;
+  color: var(--ink-muted);
+  word-break: break-word;
+}
+
+.actions {
+  display: flex;
+  justify-content: center;
+}
+
+.againBtn {
+  padding: 16px 40px;
+  font-size: 20px;
+  border-radius: var(--radius-pill);
 }
 
 .waiting {
-  color: var(--text-muted);
-  font-size: 14px;
+  color: var(--ink-dim);
+  font-weight: 600;
+  text-align: center;
 }
 
-.playAgainBtn {
-  font-size: 18px;
-  padding: 12px 32px;
-  min-height: 48px;
-}
-
-@media (max-width: 767px) {
-  .title {
-    font-size: 40px;
-    letter-spacing: 4px;
-    text-align: center;
-    width: 100%;
-  }
-
-  .playAgainBtn {
-    width: 100%;
-    max-width: 400px;
-  }
-}
-
-@keyframes zoomIn {
-  from { transform: scale(0.5); opacity: 0; }
-  to   { transform: scale(1); opacity: 1; }
+@media (max-width: 480px) {
+  .wrap { gap: 16px; padding: 14px 12px 20px; }
 }

@@ -1,0 +1,46 @@
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  animation: rise-in 360ms var(--ease-out);
+}
+
+.text {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.kicker {
+  font-size: 12px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+  color: var(--ink-muted);
+}
+
+.title {
+  font-size: clamp(24px, 5vw, 34px);
+}
+
+.subtitle {
+  font-size: 15px;
+  color: var(--ink-dim);
+}
+
+.gold .title { color: var(--gold); text-shadow: 0 0 22px rgba(255, 200, 61, 0.45); }
+.pink .title { color: var(--pink); text-shadow: 0 0 22px rgba(255, 61, 139, 0.45); }
+.cyan .title { color: var(--cyan); text-shadow: 0 0 22px rgba(61, 224, 255, 0.45); }
+.mint .title { color: var(--mint); text-shadow: 0 0 22px rgba(77, 255, 176, 0.45); }
+
+@media (max-width: 480px) {
+  .title { font-size: 26px; }
+  .subtitle { font-size: 14px; }
+}
+
+/* While the keyboard is up on a phone, keep only the essentials */
+.compact .kicker,
+.compact .subtitle { display: none; }
+.compact .title { font-size: 22px; }

@@ -47,6 +47,7 @@ export const initialState = {
   // Game over
   finalScores: [],
   mvp: null,
+  awards: [],
 
   // Error
   error: null,
@@ -166,6 +167,7 @@ export function gameReducer(state, action) {
         newState.hasSubmitted = false;
         newState.hasVoted = false;
         newState.mySubmission = null;
+        newState.players = state.players.map(p => ({ ...p, hasSubmitted: false, hasVoted: false }));
       }
 
       // If we're back to lobby after play_again
@@ -190,6 +192,7 @@ export function gameReducer(state, action) {
       if (phase === 'game_over') {
         newState.finalScores = payload.finalScores ?? [];
         newState.mvp = payload.mvp ?? null;
+        newState.awards = payload.awards ?? [];
       }
 
       return newState;
@@ -207,6 +210,7 @@ export function gameReducer(state, action) {
     case 'SUBMISSION_COUNT':
       return {
         ...state,
+        players: markReady(state.players, action.payload.readySocketIds, 'hasSubmitted'),
         round: { ...state.round, submissionCount: action.payload },
       };
 
@@ -216,6 +220,7 @@ export function gameReducer(state, action) {
     case 'VOTE_COUNT':
       return {
         ...state,
+        players: markReady(state.players, action.payload.readySocketIds, 'hasVoted'),
         round: { ...state.round, voteCount: action.payload },
       };
 
@@ -238,6 +243,13 @@ export function gameReducer(state, action) {
     default:
       return state;
   }
+}
+
+// Flag players the server reports as done (submitted / voted) this phase.
+function markReady(players, readyIds, flag) {
+  if (!Array.isArray(readyIds)) return players;
+  const ready = new Set(readyIds);
+  return players.map(p => (ready.has(p.socketId) && !p[flag] ? { ...p, [flag]: true } : p));
 }
 
 function buildRound(prev, payload) {
