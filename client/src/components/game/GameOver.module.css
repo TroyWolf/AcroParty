@@ -186,6 +186,8 @@
   color: var(--cyan);
 }
 
+.awardsHelp { align-self: center; }
+
 .awardGrid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));

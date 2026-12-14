@@ -3,6 +3,7 @@ import { useGame } from '../../context/GameContext.jsx';
 import LetterTile from '../ui/LetterTile.jsx';
 import Avatar from '../ui/Avatar.jsx';
 import Confetti from '../ui/Confetti.jsx';
+import ScoringHelpButton from '../ui/ScoringHelp.jsx';
 import { useFlip } from '../../hooks/useFlip.js';
 import { useCountUp } from '../../hooks/useCountUp.js';
 import { buzz } from '../../utils/haptics.js';
@@ -147,7 +148,10 @@ export default function ResultsPhase() {
 
       {standings.length > 0 && (
         <section className={styles.standings}>
-          <h3 className={styles.standTitle}>Standings</h3>
+          <div className={styles.standHead}>
+            <h3 className={styles.standTitle}>Standings</h3>
+            <ScoringHelpButton>Scoring</ScoringHelpButton>
+          </div>
           <ol className={styles.standList}>
             {ordered.map((row, i) => (
               <Standing
