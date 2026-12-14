@@ -80,9 +80,10 @@ ogRouter.get('/og.jpg', (_req, res) => {
   sendCard(res, genericCard(), 86400);
 });
 
-ogRouter.get('/og/:code.jpg', (req, res) => {
+ogRouter.get('/og/:code.jpg', async (req, res) => {
   const room = findRoom(req.params.code);
   // Room gone (or never existed): fall back to the generic card.
   if (!room) return sendCard(res, genericCard(), 600);
-  sendCard(res, inviteCard(room.code), 3600);
+  const jpg = await inviteCard(room.code);
+  sendCard(res, jpg, jpg === genericCard() ? 600 : 3600);
 });
