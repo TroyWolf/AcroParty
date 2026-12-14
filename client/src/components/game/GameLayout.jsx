@@ -8,6 +8,7 @@ import { useGame } from '../../context/GameContext.jsx';
 import { setRoster } from '../../utils/playerColor.js';
 import { buzz } from '../../utils/haptics.js';
 import { useWakeLock } from '../../hooks/useWakeLock.js';
+import { useKeyboardOpen } from '../../hooks/useKeyboardOpen.js';
 import styles from './GameLayout.module.css';
 
 // 3 columns only when the middle (game) column keeps >= ~540px
@@ -47,6 +48,7 @@ function RoundPips({ round, total }) {
 export default function GameLayout({ children, muted, toggleMute }) {
   const { state } = useGame();
   const isDesktop = useIsDesktop();
+  const keyboardOpen = useKeyboardOpen(!isDesktop);
   // Keep avatar colours distinct within the room (before children render)
   setRoster(state.players.map(p => p.nickname));
   const [activeTab, setActiveTab] = useState('game');
@@ -144,93 +146,88 @@ export default function GameLayout({ children, muted, toggleMute }) {
     </>
   );
 
-  // Desktop: 3-column stage (players | stage | chat)
-  if (isDesktop) {
-    return (
-      <div className={styles.desktopWrapper}>
-        {topBar}
-        {banners}
-        <div className={styles.desktopLayout}>
-          <aside className={styles.sidePanel}><PlayerList /></aside>
-          <main className={styles.main}>
-            <div className={styles.stage}>{children}</div>
+  // One element tree for both layouts: the same components sit at the same
+  // positions and only classNames change. If desktop and mobile were separate
+  // trees, crossing the breakpoint (resizing, rotating a tablet) would remount
+  // the stage and replay its entrance effects (winner fanfare, confetti, the
+  // results reveal) and drop chat drafts.
+  //   Desktop: 3 columns (players | stage | chat)
+  //   Mobile:  one tab pane visible at a time, bottom nav
+  const pane = (tab, full = false) =>
+    activeTab === tab ? (full ? styles.tabPaneFull : styles.tabPane) : styles.tabPaneHidden;
+
+  return (
+    <div className={`${isDesktop ? styles.desktopWrapper : styles.mobileLayout} ${keyboardOpen ? styles.keyboardOpen : ''}`}>
+      {topBar}
+      {banners}
+      <div className={isDesktop ? styles.desktopLayout : styles.tabContent}>
+        <aside className={isDesktop ? styles.sidePanel : pane('players')}>
+          <div className={isDesktop ? undefined : styles.playersTabInner}><PlayerList /></div>
+        </aside>
+        <main className={isDesktop ? styles.main : pane('game')}>
+          <div className={styles.stage}>{children}</div>
+          {isDesktop && (
             <div className={styles.reactionDock}>
               <ReactionBar />
             </div>
-          </main>
-          <aside className={`${styles.sidePanel} ${styles.chatPanel}`}><ChatPanel /></aside>
-        </div>
-        <ReactionLayer />
-      </div>
-    );
-  }
-
-  // Mobile: tab-based layout with bottom nav
-  return (
-    <div className={styles.mobileLayout}>
-      {topBar}
-      {banners}
-      <div className={styles.tabContent}>
-        <div className={activeTab === 'game' ? styles.tabPane : styles.tabPaneHidden}>
-          <div className={styles.stage}>{children}</div>
-        </div>
-        <div className={activeTab === 'players' ? styles.tabPane : styles.tabPaneHidden}>
-          <div className={styles.playersTabInner}><PlayerList /></div>
-        </div>
-        <div className={activeTab === 'chat' ? styles.tabPaneFull : styles.tabPaneHidden}>
+          )}
+        </main>
+        <aside className={isDesktop ? `${styles.sidePanel} ${styles.chatPanel}` : pane('chat', true)}>
           <ChatPanel />
-        </div>
+        </aside>
       </div>
 
-      {trayOpen && (
+      {!isDesktop && trayOpen && (
         <div className={styles.mobileTray}>
           <ReactionBar compact />
         </div>
       )}
 
-      <nav className={styles.bottomNav}>
-        <button
-          className={`${styles.navBtn} ${activeTab === 'game' ? styles.navBtnActive : ''}`}
-          onClick={() => setActiveTab('game')}
-        >
-          <IconStage />
-          <span className={styles.navLabel}>Stage</span>
-        </button>
-        <button
-          className={`${styles.navBtn} ${activeTab === 'players' ? styles.navBtnActive : ''}`}
-          onClick={() => setActiveTab('players')}
-        >
-          <IconPeople />
-          <span className={styles.navLabel}>Players</span>
-          <span className={`${styles.badge} ${styles.badgeSoft}`}>{playerCount}</span>
-        </button>
-        <button
-          className={`${styles.navBtn} ${activeTab === 'chat' ? styles.navBtnActive : ''}`}
-          onClick={() => setActiveTab('chat')}
-        >
-          <IconChat />
-          <span className={styles.navLabel}>Chat</span>
-          {unreadCount > 0 && (
-            <span className={styles.badge}>{unreadCount > 9 ? '9+' : unreadCount}</span>
-          )}
-        </button>
-        <button
-          className={`${styles.navBtn} ${trayOpen ? styles.navBtnActive : ''}`}
-          onClick={() => setTrayOpen(o => !o)}
-          aria-expanded={trayOpen}
-        >
-          <IconSmile />
-          <span className={styles.navLabel}>React</span>
-        </button>
-        <button
-          className={`${styles.navBtn} ${muted ? styles.navBtnOff : ''}`}
-          onClick={toggleMute}
-          aria-label={muted ? 'Unmute music' : 'Mute music'}
-        >
-          {muted ? <IconMusicOff /> : <IconMusic />}
-          <span className={styles.navLabel}>{muted ? 'Muted' : 'Music'}</span>
-        </button>
-      </nav>
+      {!isDesktop && (
+        <nav className={styles.bottomNav}>
+          <button
+            className={`${styles.navBtn} ${activeTab === 'game' ? styles.navBtnActive : ''}`}
+            onClick={() => setActiveTab('game')}
+          >
+            <IconStage />
+            <span className={styles.navLabel}>Stage</span>
+          </button>
+          <button
+            className={`${styles.navBtn} ${activeTab === 'players' ? styles.navBtnActive : ''}`}
+            onClick={() => setActiveTab('players')}
+          >
+            <IconPeople />
+            <span className={styles.navLabel}>Players</span>
+            <span className={`${styles.badge} ${styles.badgeSoft}`}>{playerCount}</span>
+          </button>
+          <button
+            className={`${styles.navBtn} ${activeTab === 'chat' ? styles.navBtnActive : ''}`}
+            onClick={() => setActiveTab('chat')}
+          >
+            <IconChat />
+            <span className={styles.navLabel}>Chat</span>
+            {unreadCount > 0 && (
+              <span className={styles.badge}>{unreadCount > 9 ? '9+' : unreadCount}</span>
+            )}
+          </button>
+          <button
+            className={`${styles.navBtn} ${trayOpen ? styles.navBtnActive : ''}`}
+            onClick={() => setTrayOpen(o => !o)}
+            aria-expanded={trayOpen}
+          >
+            <IconSmile />
+            <span className={styles.navLabel}>React</span>
+          </button>
+          <button
+            className={`${styles.navBtn} ${muted ? styles.navBtnOff : ''}`}
+            onClick={toggleMute}
+            aria-label={muted ? 'Unmute music' : 'Mute music'}
+          >
+            {muted ? <IconMusicOff /> : <IconMusic />}
+            <span className={styles.navLabel}>{muted ? 'Muted' : 'Music'}</span>
+          </button>
+        </nav>
+      )}
       <ReactionLayer />
     </div>
   );
