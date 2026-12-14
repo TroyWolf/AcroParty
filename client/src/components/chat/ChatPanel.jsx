@@ -74,9 +74,19 @@ export default function ChatPanel() {
           placeholder="Say something…"
           maxLength={200}
           autoComplete="off"
+          enterKeyHint="send"
           aria-label="Chat message"
         />
-        <button type="submit" className={styles.sendBtn} disabled={!input.trim()} aria-label="Send">
+        <button
+          type="submit"
+          className={styles.sendBtn}
+          disabled={!input.trim()}
+          aria-label="Send"
+          // Keep focus in the input: blurring it closes the keyboard and
+          // re-shows the bottom nav, which shifts the button out from under
+          // the tap so the send never fires.
+          onMouseDown={e => e.preventDefault()}
+        >
           <IconSend width={18} height={18} />
         </button>
       </form>
