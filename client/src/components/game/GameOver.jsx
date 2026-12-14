@@ -4,6 +4,7 @@ import socket from '../../socket/socketClient.js';
 import { EVENTS } from '../../socket/events.js';
 import Avatar from '../ui/Avatar.jsx';
 import Confetti from '../ui/Confetti.jsx';
+import ScoringHelpButton from '../ui/ScoringHelp.jsx';
 import { useCountUp } from '../../hooks/useCountUp.js';
 import { buzz } from '../../utils/haptics.js';
 import { playSfx } from '../../utils/sfx.js';
@@ -109,6 +110,9 @@ export default function GameOver() {
               </div>
             ))}
           </div>
+          <ScoringHelpButton section="awards" variant="link" className={styles.awardsHelp}>
+            How awards and scoring work
+          </ScoringHelpButton>
         </section>
       )}
 

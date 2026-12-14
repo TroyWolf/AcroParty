@@ -221,8 +221,15 @@
   border: 1px solid var(--line);
 }
 
-.standTitle {
+.standHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
   margin-bottom: 10px;
+}
+
+.standTitle {
   font-size: 14px;
   color: var(--cyan);
 }
