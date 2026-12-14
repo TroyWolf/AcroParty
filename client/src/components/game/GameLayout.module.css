@@ -237,11 +237,13 @@
   gap: 10px;
 }
 
-/* When the on-screen keyboard is up (an input is focused), give the
-   stage all the room: hide the bottom nav and the reaction tray. */
+/* When the on-screen keyboard is up, give the stage all the room: hide the
+   bottom nav and the reaction tray. Driven by useKeyboardOpen, not
+   :focus: Android lets you close the keyboard while the input keeps focus,
+   which would leave the nav hidden. */
 @media (max-width: 1099px) and (pointer: coarse) {
-  .mobileLayout:has(input:focus) .bottomNav,
-  .mobileLayout:has(input:focus) .mobileTray { display: none; }
+  .keyboardOpen .bottomNav,
+  .keyboardOpen .mobileTray { display: none; }
 }
 
 .mobileLayout .brandWord { display: none; }
