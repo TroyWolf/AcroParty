@@ -1,4 +1,4 @@
-import RoomManager from '../game/RoomManager.js';
+import RoomManager, { PUBLIC_ROOMS_CHANNEL } from '../game/RoomManager.js';
 import { createPlayer, serializeRoom, serializePlayer } from '../game/Room.js';
 import { sanitizeNickname } from '../utils/sanitize.js';
 import { broadcastSystemChat, handleDisconnect, handleReconnect, ensureHost, checkMinPlayers } from '../game/GameEngine.js';
@@ -21,6 +21,7 @@ export function registerRoomHandlers(io, socket) {
 
     socket.roomCode = room.code;
     socket.join(room.code);
+    socket.leave(PUBLIC_ROOMS_CHANNEL); // in a room now, stop browsing
 
     socket.emit('room:created', {
       room: serializeRoom(room),
@@ -58,6 +59,7 @@ export function registerRoomHandlers(io, socket) {
 
       socket.roomCode = room.code;
       socket.join(room.code);
+      socket.leave(PUBLIC_ROOMS_CHANNEL); // in a room now, stop browsing
       const phasePayload = buildPhaseSnapshot(room);
 
       if (asSpectator) {
@@ -89,6 +91,7 @@ export function registerRoomHandlers(io, socket) {
     if (asSpectator) {
       socket.roomCode = room.code;
       socket.join(room.code);
+      socket.leave(PUBLIC_ROOMS_CHANNEL); // in a room now, stop browsing
       room.spectators.set(socket.id, clean);
       socket.emit('room:joined', {
         room: serializeRoom(room),
@@ -112,6 +115,7 @@ export function registerRoomHandlers(io, socket) {
 
     socket.roomCode = room.code;
     socket.join(room.code);
+    socket.leave(PUBLIC_ROOMS_CHANNEL); // in a room now, stop browsing
     ensureHost(room);
 
     socket.emit('room:joined', {
@@ -148,6 +152,7 @@ export function registerRoomHandlers(io, socket) {
     }
 
     io.to(room.code).emit('room:config_updated', { config: room.config, isPublic: room.isPublic });
+    RoomManager.publicListChanged();
   });
 
   // ── Host: kick player or spectator ────────────────────────────────────────
@@ -188,17 +193,10 @@ export function registerRoomHandlers(io, socket) {
     checkMinPlayers(room);
   });
 
-  // ── List public rooms ──────────────────────────────────────────────────────
+  // ── List public rooms (and subscribe to live updates) ─────────────────────
   socket.on('rooms:get_public', () => {
-    const list = [...RoomManager.rooms.values()]
-      .filter(r => r.isPublic && r.phase === 'lobby')
-      .map(r => ({
-        code: r.code,
-        name: r.name,
-        playerCount: [...r.players.values()].filter(p => p.disconnectedAt === null).length,
-        totalRounds: r.config.totalRounds,
-      }));
-    socket.emit('rooms:public_list', { rooms: list });
+    socket.join(PUBLIC_ROOMS_CHANNEL);
+    socket.emit('rooms:public_list', { rooms: RoomManager.publicList() });
   });
 
   // ── Disconnect ─────────────────────────────────────────────────────────────
@@ -263,6 +261,7 @@ function rejoinRoom(io, socket, room, player) {
 
   socket.roomCode = room.code;
   socket.join(room.code);
+  socket.leave(PUBLIC_ROOMS_CHANNEL); // in a room now, stop browsing
 
   const rs = room.currentRoundState;
   socket.emit('room:joined', {

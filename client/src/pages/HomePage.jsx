@@ -80,16 +80,24 @@ export default function HomePage({ urlCode = null, muted, toggleMute }) {
   const [publicRooms, setPublicRooms] = useState([]);
   const [publicLoading, setPublicLoading] = useState(false);
 
+  // Ask for the list (which also subscribes us to live updates); the server
+  // pushes a fresh list whenever a public room opens, fills, starts or closes.
   const fetchPublicRooms = useCallback(() => {
     if (!state.connected) return;
     setPublicLoading(true);
-    socket.once(EVENTS.ROOMS_PUBLIC_LIST, ({ rooms }) => {
-      setPublicRooms(rooms);
-      setPublicLoading(false);
-    });
     socket.emit(EVENTS.ROOMS_GET_PUBLIC);
   }, [state.connected]);
 
+  useEffect(() => {
+    const onList = ({ rooms }) => {
+      setPublicRooms(rooms);
+      setPublicLoading(false);
+    };
+    socket.on(EVENTS.ROOMS_PUBLIC_LIST, onList);
+    return () => socket.off(EVENTS.ROOMS_PUBLIC_LIST, onList);
+  }, []);
+
+  // (Re)subscribe on every connect: a reconnected socket isn't in the channel
   useEffect(() => {
     if (state.connected) {
       fetchPublicRooms();
