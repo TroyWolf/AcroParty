@@ -6,6 +6,7 @@ import { readFileSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { setIo } from './game/GameEngine.js';
 import { registerSocketHandlers } from './socket/index.js';
+import RoomManager from './game/RoomManager.js';
 import adminRouter from './routes/admin.js';
 import { ogRouter, injectMeta } from './og/linkPreview.js';
 
@@ -29,6 +30,7 @@ const io = new Server(httpServer, {
 });
 
 setIo(io);
+RoomManager.setIo(io);
 registerSocketHandlers(io);
 
 app.get('/health', (_req, res) => res.json({ ok: true }));
