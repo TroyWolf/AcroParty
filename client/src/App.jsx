@@ -9,6 +9,11 @@ import { loadRoomSession } from './socket/roomSession.js';
 
 const ADMIN_MODE = window.location.pathname.toLowerCase() === '/admin';
 
+// Search-engine crawlers and automated audits skip the intro animation, so the
+// snapshot they index is the home page (with its text), not a canvas.
+const IS_CRAWLER = navigator.webdriver
+  || /bot|crawl|spider|slurp|preview|lighthouse/i.test(navigator.userAgent);
+
 function parseUrlCode() {
   const code = window.location.pathname.slice(1).toUpperCase();
   return /^[A-Z2-9]{4}$/.test(code) ? code : null;
@@ -23,7 +28,7 @@ function AppInner({ urlCode, muted, toggleMute }) {
 function GameApp() {
   // Skip the intro when refreshing mid-room so we rejoin right away (a host
   // has a short grace period before host passes to someone else).
-  const [showIntro, setShowIntro] = useState(() => !loadRoomSession());
+  const [showIntro, setShowIntro] = useState(() => !IS_CRAWLER && !loadRoomSession());
   const { muted, toggleMute } = useAudio('/sounds/Floating-in-Bliss.mp3');
   const urlCode = parseUrlCode();
   return (

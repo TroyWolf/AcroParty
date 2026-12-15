@@ -26,9 +26,24 @@ function originOf(req) {
   return `${req.protocol}://${host}`;
 }
 
+/**
+ * How search engines should treat a SPA path:
+ *   'home'    → index it (canonical /)
+ *   'room'    → a room invite link (/K7QD): temporary, so noindex
+ *   'admin'   → noindex
+ *   'unknown' → anything else: 404 + noindex (no soft-404s)
+ */
+export function pageKind(path) {
+  if (path === '/') return 'home';
+  if (path.toLowerCase() === '/admin') return 'admin';
+  if (CODE_RE.test(path.slice(1).toUpperCase())) return 'room';
+  return 'unknown';
+}
+
 export function metaFor(req) {
   const origin = originOf(req);
-  const room = findRoom(req.path.slice(1));
+  const kind = pageKind(req.path);
+  const room = kind === 'room' ? findRoom(req.path.slice(1)) : null;
 
   let title = 'AcroParty — the acronym party game';
   let description = 'Get random letters, make up what they stand for, vote for the funniest answer, and win the night. Free, no download, play with friends on your phone.';
@@ -44,7 +59,12 @@ export function metaFor(req) {
     alt = `AcroParty invite — room code ${room.code} on gold letter tiles`;
   }
 
+  const seo = kind === 'home'
+    ? `<link rel="canonical" href="${esc(`${origin}/`)}" />`
+    : '<meta name="robots" content="noindex" />';
+
   return `<!-- og:start -->
+    ${seo}
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="AcroParty" />
     <meta property="og:title" content="${esc(title)}" />
