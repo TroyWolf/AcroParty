@@ -323,10 +323,13 @@ export default function HomePage({ urlCode = null, muted, toggleMute }) {
         </ol>
         <div className={styles.howMore}>
           <ScoringHelpButton variant="link">Full scoring rules and awards</ScoringHelpButton>
+          <a className={styles.howLink} href="/how-to-play">How to play, tips &amp; FAQ</a>
         </div>
       </section>
 
-      <footer className={styles.footer}>AcroParty · a tribute to the classic acronym game</footer>
+      <footer className={styles.footer}>
+        AcroParty · a tribute to the classic acronym game · <a href="/how-to-play">How to play</a>
+      </footer>
     </div>
   );
 }

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>How to Play AcroParty: Rules, Scoring and FAQ</title>
+  <meta name="description" content="How to play AcroParty, the free online acronym party game inspired by the 90s classic Acrophobia: how a round works, full scoring rules, awards, tips and FAQ." />
+  <meta name="theme-color" content="#160b33" />
+  <link rel="canonical" href="https://acroparty.com/how-to-play" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="AcroParty" />
+  <meta property="og:title" content="How to Play AcroParty" />
+  <meta property="og:description" content="Rules, scoring and tips for AcroParty, the free online acronym party game." />
+  <meta property="og:url" content="https://acroparty.com/how-to-play" />
+  <meta property="og:image" content="https://acroparty.com/og.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        { "@type": "Question", "name": "Is AcroParty free?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. AcroParty is free to play, with no ads, accounts or sign-up." } },
+        { "@type": "Question", "name": "Do I need to download anything?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. AcroParty runs in your web browser on a phone, tablet or computer. Open acroparty.com and you are ready to play." } },
+        { "@type": "Question", "name": "How many people can play?",
+          "acceptedAnswer": { "@type": "Answer", "text": "A room holds 2 to 10 players. You need at least 2 to start a game." } },
+        { "@type": "Question", "name": "How do I play with my friends?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Create a room and share its 4-letter code or invite link. Friends open the link or type the code on the home page to join." } },
+        { "@type": "Question", "name": "Can I play with strangers?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Public rooms are listed under Live now on the home page, and anyone can join them." } },
+        { "@type": "Question", "name": "Is AcroParty the same as Acrophobia?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. AcroParty is an independent tribute inspired by Acrophobia, the acronym game from the 90s. Its scoring follows the classic rules closely." } }
+      ]
+    }
+  </script>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    html { background: #0d0620; }
+    body {
+      margin: 0; min-height: 100vh;
+      background: radial-gradient(ellipse at top, #2e1a62 0%, #160b33 45%, #0d0620 100%);
+      color: #fbf7ff; font: 1.0625rem/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    main { max-width: 40rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; }
+    a { color: #3de0ff; }
+    .top { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.5rem; }
+    .brand { color: #ffc83d; font-weight: 800; letter-spacing: .04em; text-decoration: none; font-size: 1.1rem; }
+    .play {
+      display: inline-block; background: #ffc83d; color: #2a1650; font-weight: 800;
+      padding: .7rem 1.4rem; border-radius: 999px; text-decoration: none;
+      box-shadow: 0 4px 0 #c98a00;
+    }
+    .play:hover { filter: brightness(1.08); }
+    h1 { font-size: 2rem; line-height: 1.15; color: #ffc83d; margin: 0 0 .75rem; }
+    h2 { font-size: 1.35rem; margin: 2.5rem 0 .75rem; color: #fbf7ff; }
+    h3 { font-size: 1.05rem; margin: 1.25rem 0 .25rem; }
+    p, li { color: #c9bde8; }
+    strong { color: #fbf7ff; }
+    .lead { font-size: 1.15rem; }
+    ol, ul { padding-left: 1.25rem; }
+    li { margin: .4rem 0; }
+    .card {
+      background: rgba(38, 20, 84, 0.62); border: 1px solid rgba(170, 140, 255, 0.18);
+      border-radius: 1rem; padding: .25rem 1.25rem 1rem;
+    }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: .6rem .5rem; border-bottom: 1px solid rgba(170, 140, 255, 0.18); vertical-align: top; }
+    th { color: #fbf7ff; }
+    td.pts { color: #4dffb0; font-weight: 700; }
+    .card { overflow-x: auto; }
+    @media (max-width: 480px) { th, td { padding: .5rem .3rem; font-size: .95rem; } }
+    .example { border-left: 3px solid #ff3d8b; padding-left: 1rem; }
+    .cta { text-align: center; margin-top: 3rem; }
+    footer { text-align: center; color: #8a7cb3; font-size: .9rem; margin-top: 3rem; }
+  </style>
+</head>
+<body>
+  <main>
+    <nav class="top">
+      <a class="brand" href="/">ACROPARTY</a>
+      <a class="play" href="/">Play now</a>
+    </nav>
+
+    <h1>How to play AcroParty</h1>
+    <p class="lead">AcroParty is a free online acronym party game for 2 to 10 players. Every round you get
+      a few random letters, make up what they stand for, then vote for the funniest answer.
+      It runs in your browser with no download, so everyone can play on their phone.</p>
+
+    <h2>Getting started</h2>
+    <ol>
+      <li><strong>Create a room</strong> on the <a href="/">home page</a>, or join one with a 4-letter room code.</li>
+      <li><strong>Invite friends</strong> by sharing the room’s link. Public rooms also appear under “Live now”, so anyone can join.</li>
+      <li><strong>Start the game</strong> once at least 2 players are in. The host picks the number of rounds (3 to 10, 5 by default).</li>
+    </ol>
+
+    <h2>How a round works</h2>
+    <ol>
+      <li><strong>Get the letters.</strong> Each round reveals a random acronym of 3 to 7 letters, like <em>BFHT</em>.</li>
+      <li><strong>Make it mean something.</strong> You have 60 seconds to write the funniest expansion, like “Big Furry Hamsters Tango”. Each word should start with the matching letter.</li>
+      <li><strong>Vote anonymously.</strong> You get 30 seconds to pick your favorite answer. Answers are shown without names, and you can’t vote for your own.</li>
+      <li><strong>See the results.</strong> Authors are revealed, points are added up, and the next round begins.</li>
+    </ol>
+
+    <h2>Scoring</h2>
+    <div class="card">
+      <table>
+        <thead><tr><th scope="col">Rule</th><th scope="col">Points</th><th scope="col">How you earn it</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Votes</th><td class="pts">+1 each</td><td>For every vote your answer gets.</td></tr>
+          <tr><th scope="row">Speed bonus</th><td class="pts">+2</td><td>To the fastest answer that gets at least one vote. Quick and funny beats just quick.</td></tr>
+          <tr><th scope="row">Winner’s bonus</th><td class="pts">+1 per letter</td><td>To the answer with the most votes, so a 5-letter round is worth +5. Tied? It goes to whoever locked in first.</td></tr>
+          <tr><th scope="row">Vote or forfeit</th><td class="pts">lose bonus</td><td>Win the round without voting and you lose the winner’s bonus. You still keep your vote points.</td></tr>
+          <tr><th scope="row">Backed the winner</th><td class="pts">+1</td><td>If you voted for the round’s winning answer. In a tie, any of the winners counts.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="example"><strong>Example:</strong> in a 5-letter round, your answer gets 3 votes, wins, and was the fastest.
+      You score 3 + 2 + 5 = <strong>10 points</strong>.</p>
+
+    <h3>End-of-game awards</h3>
+    <p>Awards are just for bragging rights and don’t add points.</p>
+    <ul>
+      <li><strong>Answer of the Night:</strong> the single answer with the most votes in any round.</li>
+      <li><strong>Crowd Favorite:</strong> won the most rounds.</li>
+      <li><strong>Speed Demon:</strong> earned the speed bonus the most times.</li>
+      <li><strong>Golden Gut:</strong> voted for the round’s winner the most times.</li>
+    </ul>
+
+    <h2>Tips for winning</h2>
+    <ul>
+      <li><strong>Funny beats clever.</strong> People vote for whatever makes them laugh.</li>
+      <li><strong>Be quick, but not too quick.</strong> The speed bonus only counts if your answer gets a vote.</li>
+      <li><strong>Always vote.</strong> If you win a round without voting, you lose the winner’s bonus.</li>
+      <li><strong>Know your crowd.</strong> Inside jokes tend to win in a room of friends.</li>
+    </ul>
+
+    <h2>A tribute to a 90s classic</h2>
+    <p>AcroParty is inspired by <em>Acrophobia</em>, the acronym game that was a hit on IRC and in early
+      online gaming in the late 90s and 2000s. AcroParty keeps the classic scoring (votes, speed bonus,
+      and a winner’s bonus that grows with the length of the acronym) and builds it for phones and
+      game nights. AcroParty is an independent fan project and is not affiliated with the original game.</p>
+
+    <h2>FAQ</h2>
+    <h3>Is AcroParty free?</h3>
+    <p>Yes. AcroParty is free to play, with no ads, accounts or sign-up.</p>
+    <h3>Do I need to download anything?</h3>
+    <p>No. AcroParty runs in your web browser on a phone, tablet or computer. Open acroparty.com and you are ready to play.</p>
+    <h3>How many people can play?</h3>
+    <p>A room holds 2 to 10 players. You need at least 2 to start a game.</p>
+    <h3>How do I play with my friends?</h3>
+    <p>Create a room and share its 4-letter code or invite link. Friends open the link or type the code on the home page to join.</p>
+    <h3>Can I play with strangers?</h3>
+    <p>Yes. Public rooms are listed under “Live now” on the home page, and anyone can join them.</p>
+    <h3>Is AcroParty the same as Acrophobia?</h3>
+    <p>No. AcroParty is an independent tribute inspired by Acrophobia, the acronym game from the 90s. Its scoring follows the classic rules closely.</p>
+
+    <div class="cta"><a class="play" href="/">Start a game</a></div>
+
+    <footer>
+      AcroParty · a tribute to the classic acronym game ·
+      <a href="https://github.com/TroyWolf/AcroParty">Open source on GitHub</a>
+    </footer>
+  </main>
+</body>
+</html>

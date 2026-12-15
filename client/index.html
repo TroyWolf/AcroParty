@@ -6,11 +6,12 @@
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <title>AcroParty</title>
+    <title>AcroParty: Free Online Acronym Party Game</title>
     <meta name="theme-color" content="#160b33" />
-    <meta name="description" content="AcroParty — the acronym party game. Make up what the letters stand for, vote for the funniest, win the night." />
+    <meta name="description" content="AcroParty is a free multiplayer acronym party game inspired by the 90s classic Acrophobia. Get random letters, make up what they stand for, vote for the funniest answer. No download: play with friends on your phone." />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
     <!-- Link-preview tags. In production the server replaces this block with
          absolute URLs and a per-room invite card (server/og/linkPreview.js). -->
     <!-- og:start -->
@@ -21,9 +22,53 @@
     <meta property="og:image" content="/og.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
     <!-- og:end -->
+    <style>
+      html { background: #160b33; color: #fbf7ff; }
+      .seo-fallback { max-width: 36rem; margin: 0 auto; padding: 3rem 1.25rem; font: 1rem/1.55 system-ui, sans-serif; }
+      .seo-fallback h1 { color: #ffc83d; font-size: 1.6rem; line-height: 1.2; }
+      .seo-fallback h2 { font-size: 1.2rem; }
+      .seo-fallback a { color: #3de0ff; }
+      /* With JS on, the app replaces this within moments: keep the screen dark
+         until then, as before. Crawlers read the HTML, not the paint. */
+      .js .seo-fallback { visibility: hidden; }
+    </style>
+    <script>document.documentElement.classList.add('js');</script>
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "AcroParty",
+        "url": "https://acroparty.com/",
+        "description": "A free multiplayer acronym party game inspired by the 90s classic Acrophobia. Get random letters, make up what they stand for, and vote for the funniest answer.",
+        "applicationCategory": "GameApplication",
+        "genre": "Party game",
+        "operatingSystem": "Any",
+        "browserRequirements": "Requires JavaScript and a modern web browser",
+        "isAccessibleForFree": true,
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+      }
+    </script>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- Shown only until the app mounts (React replaces it), so crawlers and
+         no-JS visitors still get a real page. Keep it in step with HomePage. -->
+    <div id="root">
+      <main class="seo-fallback">
+        <h1>AcroParty: the free online acronym party game</h1>
+        <p>Get random letters, make up what they stand for, vote for the funniest answer and win the night.
+          AcroParty is a multiplayer word game for 2 to 10 players, inspired by the 90s classic Acrophobia.
+          It is free with no download or sign-up, and you play right in the browser on your phone or computer.</p>
+        <h2>How the show works</h2>
+        <ol>
+          <li><strong>Get the letters.</strong> Every round reveals a random acronym.</li>
+          <li><strong>Make it mean something.</strong> You have 60 seconds to write the funniest expansion.</li>
+          <li><strong>Vote anonymously.</strong> Pick your favorite. No voting for yourself!</li>
+          <li><strong>Rack up points.</strong> Votes, speed bonus and winner’s bonus.</li>
+        </ol>
+        <p><a href="/how-to-play">How to play AcroParty: full rules, scoring and FAQ</a></p>
+        <noscript><p>AcroParty needs JavaScript to play. Please turn it on and reload the page.</p></noscript>
+      </main>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

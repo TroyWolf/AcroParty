@@ -1,0 +1,14 @@
+{
+  "name": "AcroParty",
+  "short_name": "AcroParty",
+  "description": "The free online acronym party game. Make up what the letters stand for and vote for the funniest answer.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#160b33",
+  "theme_color": "#160b33",
+  "icons": [
+    { "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" },
+    { "src": "/apple-touch-icon.png", "sizes": "180x180", "type": "image/png" }
+  ]
+}
