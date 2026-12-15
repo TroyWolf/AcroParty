@@ -8,7 +8,7 @@ import { setIo } from './game/GameEngine.js';
 import { registerSocketHandlers } from './socket/index.js';
 import RoomManager from './game/RoomManager.js';
 import adminRouter from './routes/admin.js';
-import { ogRouter, injectMeta } from './og/linkPreview.js';
+import { ogRouter, injectMeta, pageKind } from './og/linkPreview.js';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const PORT = process.env.PORT ?? 3001;
@@ -42,10 +42,21 @@ app.use(ogRouter);
 if (!isDev) {
   const clientDist = join(__dirname, '../client/dist');
   const indexHtml = readFileSync(join(clientDist, 'index.html'), 'utf8');
-  app.use(express.static(clientDist, { index: false }));
-  // Every page gets link-preview meta tags; room links (/K7QD) get an invite card
-  app.get('*', (req, res) => {
+  const howToPlay = join(clientDist, 'how-to-play.html');
+  // Static content page at a clean URL (the .html address redirects to it)
+  app.get('/how-to-play.html', (_req, res) => res.redirect(301, '/how-to-play'));
+  app.get('/how-to-play', (_req, res) => {
     res.set('Cache-Control', 'no-cache');
+    res.sendFile(howToPlay);
+  });
+  app.use(express.static(clientDist, { index: false }));
+  // Every page gets link-preview meta tags; room links (/K7QD) get an invite card.
+  // Only / is indexable: rooms and admin are noindex, anything else is a 404.
+  app.get('*', (req, res) => {
+    const kind = pageKind(req.path);
+    res.set('Cache-Control', 'no-cache');
+    if (kind !== 'home') res.set('X-Robots-Tag', 'noindex');
+    if (kind === 'unknown') res.status(404);
     res.type('html').send(injectMeta(indexHtml, req));
   });
 }
