@@ -46,7 +46,7 @@ AcroParty is a loving recreation of that experience for the modern web.
 1. **Go to [acroparty.com](https://acroparty.com)**
 2. Enter a nickname — no sign-up needed
 3. **Create a room** to start a game with friends, or **join a room** using a 4-letter code someone shares with you
-4. The host picks how many rounds to play (3–10) and optionally a category theme
+4. The host picks how many rounds to play (3–10)
 5. When the game starts, everyone sees the same acronym and a 60-second countdown
 6. Type your answer and hit Submit — each word must start with the corresponding letter
 7. After time's up, all answers appear anonymously — vote for your favorite (you can't vote for your own)
@@ -60,9 +60,8 @@ You can also **join as a spectator** to watch without playing.
 
 - **Up to 10 players** per room, plus unlimited spectators
 - **Live chat** throughout the game — trash talk encouraged
-- **Category themes** — General, Movie Titles, Song Titles, TV Shows, Band Names, Famous Names, Book Titles, Catchphrases, or Random
 - **Configurable rounds** — play a quick 3-round game or a marathon 10-rounder
-- **Speed bonus** — submit your answer in the first 15 seconds for extra points
+- **Speed bonus** — the fastest answer that gets at least one vote earns extra points
 - **Voter bonus** — vote for the winning answer and earn extra points too
 - **Host controls** — kick players, change settings, and start new games
 
@@ -72,10 +71,12 @@ You can also **join as a spectator** to watch without playing.
 
 | Action | Points |
 |---|---|
-| Someone votes for your answer | +5 per vote |
-| You vote for the round winner | +3 bonus |
-| You submitted an answer | +1 |
-| You submitted in the first 15 seconds | +2 speed bonus |
+| Each vote your answer receives | +1 per vote |
+| Speed bonus: fastest answer that gets at least one vote | +2 |
+| Winner's bonus: most votes (a tie goes to the earlier answer) | +1 per letter in the acronym |
+| You voted for the round winner | +1 |
+
+If the round winner didn't vote, they lose the winner's bonus.
 
 ---
 
@@ -132,7 +133,9 @@ Pull requests are welcome! If you find a bug or have a feature idea, open an iss
 
 Other attempts to bring Acrophobia back:
 
-- [Acronymo.us](https://www.acronymo.us/) — browser-based multiplayer acronym game
+- [Acrophobia (acrophobia.app)](https://acrophobia.app/) — a modern revival, free on iOS, Android, and the web
+- [The Acro Game](https://theacrogame.com/) — browser-based multiplayer acronym game with live rooms and a leaderboard
+- [Acrofever](https://acrofever.com/) — an Acrophobia clone for the modern web
 
 ---
 
