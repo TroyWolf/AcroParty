@@ -1,7 +1,5 @@
 # AcroParty 🎉
 
-> **Work in Progress** — This game is actively being developed. Expect rough edges, missing features, and frequent changes.
-
 **Play now at [acroparty.com](https://acroparty.com)**
 
 A free, multiplayer word party game inspired by the classic 90s internet game **Acrophobia**. Get a random acronym, make up something hilarious (or clever) that it stands for, and vote for your favorite. No downloads, no accounts — just grab some friends and play.
@@ -80,7 +78,17 @@ If the round winner didn't vote, they lose the winner's bonus.
 
 ---
 
-## Running It Yourself
+## Other Versions of the Game
+
+Other attempts to bring Acrophobia back:
+
+- [Acrophobia (acrophobia.app)](https://acrophobia.app/) — a modern revival, free on iOS, Android, and the web
+- [The Acro Game](https://theacrogame.com/) — browser-based multiplayer acronym game with live rooms and a leaderboard
+- [Acroverse](https://acroverse.tv/) — free acronym game with live multiplayer rounds, a Daily Acro, and weekly picture-caption challenges
+
+---
+
+## Running It Yourself (for the Geeks in the room!)
 
 Want to host your own instance? You'll need **Node.js 22** or later.
 
@@ -126,16 +134,6 @@ For the curious:
 ## Contributing
 
 Pull requests are welcome! If you find a bug or have a feature idea, open an issue on [GitHub](https://github.com/TroyWolf/AcroParty).
-
----
-
-## Other Versions of the Game
-
-Other attempts to bring Acrophobia back:
-
-- [Acrophobia (acrophobia.app)](https://acrophobia.app/) — a modern revival, free on iOS, Android, and the web
-- [The Acro Game](https://theacrogame.com/) — browser-based multiplayer acronym game with live rooms and a leaderboard
-- [Acrofever](https://acrofever.com/) — an Acrophobia clone for the modern web
 
 ---
 
