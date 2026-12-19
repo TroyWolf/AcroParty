@@ -1,69 +1,48 @@
-# AcroParty 🎉
+<div align="center">
 
-**Play now at [acroparty.com](https://acroparty.com)**
+<a href="https://acroparty.com"><img src="server/og/og.jpg" alt="AcroParty: Make it up · Vote it up · Win the night" width="720"></a>
 
-A free, multiplayer word party game inspired by the classic 90s internet game **Acrophobia**. Get a random acronym, make up something hilarious (or clever) that it stands for, and vote for your favorite. No downloads, no accounts — just grab some friends and play.
+### [▶ Play now at acroparty.com](https://acroparty.com)
+
+Free · No sign-up · Works great on your phone
+
+</div>
 
 ---
 
-## What Is This Game?
+**AcroParty** is a free multiplayer word party game, inspired by the 90s classic Acrophobia. Everyone gets the same random acronym and makes up what it stands for. Then everyone votes on the funniest (or cleverest) answer. You don't need a download or an account. Just share a room code with some friends and play.
 
-Each round, everyone in the room is given the same random acronym — say, **BFHT**. You have 60 seconds to come up with a phrase where each word starts with one of those letters, in order. Then everyone votes on their favorite answer anonymously. The more votes you get, the more points you score.
+## How It Works
 
-It sounds simple. It gets surprisingly funny, surprisingly fast.
-
-**Example round:**
+Everyone in the room gets the same acronym, for example **BFHT**. You have 60 seconds to write a phrase whose words start with those letters, in order. Then all the answers are shown anonymously and everyone votes for their favorite.
 
 > Acronym: **BFHT**
 >
-> - "Bring Food Here Tonight" — 3 votes ⭐
-> - "Butterflies Find Hats Terrifying" — 2 votes
-> - "Bob Finally Hit Timeout" — 1 vote
+> - "Butterflies Find Hats Terrifying" (3 votes ⭐)
+> - "Bring Food Here Tonight" (2 votes)
+> - "Bob Finally Hit Timeout" (1 vote)
 
-The player who gets the most votes wins the round. Players who voted for the winner also get a bonus. Points stack across rounds, and the player with the most points at the end of the game wins.
-
----
-
-## A Little History
-
-Acrophobia was created by **Matt Toschlog** and launched in 1997 on the now-defunct **heat.net** gaming platform. At its peak it had tens of thousands of daily players and was one of the most popular online multiplayer games of its era — long before the age of social media, Discord, or group video calls.
-
-A video showing the original game
-https://youtu.be/v8UVyXoWUfo?si=wh2pZkvXnyDG6JGE
-
-What made it special was the formula: no reaction time, no hand-eye coordination required. Just wit, wordplay, and the ability to make strangers on the internet laugh. It was one of the first games where the *other players' creativity* was the entertainment. The chat between rounds kept tables lively, and regulars formed tight communities around their favorite rooms.
-
-After Heat.net shut down in 2001, GameSpy briefly hosted Acrophobia before it, too, went dark. Fans have been trying to recreate the magic ever since — including this project.
-
-AcroParty is a loving recreation of that experience for the modern web.
-
----
+Every vote is worth points. Points add up over the rounds, and the highest score at the end wins.
 
 ## How to Play
 
-1. **Go to [acroparty.com](https://acroparty.com)**
-2. Enter a nickname — no sign-up needed
-3. **Create a room** to start a game with friends, or **join a room** using a 4-letter code someone shares with you
-4. The host picks how many rounds to play (3–10)
-5. When the game starts, everyone sees the same acronym and a 60-second countdown
-6. Type your answer and hit Submit — each word must start with the corresponding letter
-7. After time's up, all answers appear anonymously — vote for your favorite (you can't vote for your own)
-8. See who wrote what, collect your points, and go again!
+1. Go to **[acroparty.com](https://acroparty.com)** on your phone or computer
+2. Enter a nickname (no sign-up needed)
+3. **Create a room**, then share the invite link or the 4-letter room code with friends. Or **join a room** with a code someone sent you.
+4. The host picks how many rounds to play (3–10) and starts the game
+5. Each round, type an answer that fits the acronym before the 60-second timer runs out
+6. Vote for your favorite answer (you can't vote for your own)
+7. See who wrote what, collect your points, and go again!
 
 You can also **join as a spectator** to watch without playing.
 
----
+## Features
 
-## Game Modes & Features
-
-- **Up to 10 players** per room, plus unlimited spectators
-- **Live chat** throughout the game — trash talk encouraged
-- **Configurable rounds** — play a quick 3-round game or a marathon 10-rounder
-- **Speed bonus** — the fastest answer that gets at least one vote earns extra points
-- **Voter bonus** — vote for the winning answer and earn extra points too
-- **Host controls** — kick players, change settings, and start new games
-
----
+- **Up to 10 players** per room, plus spectators
+- **Live chat** all game long, and trash talk is encouraged
+- **3 to 10 rounds**, for a quick game or a marathon
+- **Host controls**: kick players, change settings, start a new game
+- **Built for phones first**, and it works on any modern browser
 
 ## Scoring
 
@@ -76,65 +55,70 @@ You can also **join as a spectator** to watch without playing.
 
 If the round winner didn't vote, they lose the winner's bonus.
 
----
+## A Little History
+
+Acrophobia started on IRC in the mid-1990s as a chat-room game run by a bot. In 1997, Berkeley Systems released a graphical version on its bezerk.com game network. It became one of the most loved multiplayer games of the early web. It needed no fast reflexes, just wit and wordplay, and the other players' creativity was the whole show. Regulars built close communities around their favorite rooms.
+
+The bezerk.com service eventually shut down, and fans have been bringing the game back in different forms ever since. AcroParty is one of those revivals, built for the modern web and for playing on your phone.
+
+📺 [Watch a video of the original game](https://youtu.be/v8UVyXoWUfo)
+
+*AcroParty is an independent fan project. It is not affiliated with the original Acrophobia or its rights holders.*
 
 ## Other Versions of the Game
 
-Other attempts to bring Acrophobia back:
+Other projects that bring Acrophobia back:
 
-- [Acrophobia (acrophobia.app)](https://acrophobia.app/) — a modern revival, free on iOS, Android, and the web
-- [The Acro Game](https://theacrogame.com/) — browser-based multiplayer acronym game with live rooms and a leaderboard
-- [Acroverse](https://acroverse.tv/) — free acronym game with live multiplayer rounds, a Daily Acro, and weekly picture-caption challenges
+- [Acrophobia (acrophobia.app)](https://acrophobia.app/): a modern revival, free on iOS, Android, and the web
+- [The Acro Game](https://theacrogame.com/): a browser-based multiplayer acronym game with live rooms and a leaderboard
+- [Acroverse](https://acroverse.tv/): a free acronym game with live multiplayer rounds, a Daily Acro, and weekly picture-caption challenges
 
 ---
 
-## Running It Yourself (for the Geeks in the room!)
+## Running It Yourself
 
-Want to host your own instance? You'll need **Node.js 22** or later.
+You'll need **Node.js 22** or later.
 
 ```bash
-# Clone the repo
 git clone https://github.com/TroyWolf/AcroParty.git
 cd AcroParty
-
-# Install dependencies
 npm install
 
-# Start for development (hot-reloading on both server and client)
+# Development (hot reload for both server and client)
 npm run dev
 
-# Build and start for production (serves everything on one port)
+# Production (builds the client and serves everything on one port)
 npm start
 ```
 
-The dev server runs the game client at `http://localhost:5173` and the game server at `http://localhost:3001`.
-
-In production (`npm start`), everything is served from a single server on port `3001` (or whatever `PORT` environment variable you set).
-
-### Environment Variables
+In development, the client runs at `http://localhost:5173` and the game server runs at `http://localhost:3001`. In production, everything is served from one server on port `3001`, or on the port set in `PORT`.
 
 | Variable | Default | Description |
 |---|---|---|
 | `PORT` | `3001` | Port the server listens on |
 | `NODE_ENV` | *(unset)* | Set to `production` to serve the built client |
 
----
+### Sounds
 
-## Tech Stack
+The music and sound effects are licensed assets, so they **aren't included** in this repo. The game runs fine without them, just with no sound. To add your own, see [client/public/sounds/README.md](client/public/sounds/README.md) for the file names the game expects and when each one plays.
 
-For the curious:
+### Tech Stack
 
-- **Server:** Node.js + Express + Socket.io (real-time communication)
-- **Client:** React + Vite
-- **No database** — all game state lives in memory, so it's fast and simple to deploy
-- **No accounts** — nicknames only, nothing stored between sessions
-
----
+- **Server:** Node.js, Express, Socket.io
+- **Client:** React and Vite, with CSS Modules
+- **No database:** all game state is kept in memory, so it's fast and easy to deploy
+- **No accounts:** players only pick a nickname, and nothing is kept between sessions
 
 ## Contributing
 
-Pull requests are welcome! If you find a bug or have a feature idea, open an issue on [GitHub](https://github.com/TroyWolf/AcroParty).
+Bug reports, ideas, and pull requests are welcome. Please [open an issue](https://github.com/TroyWolf/AcroParty/issues) or [send a pull request](https://github.com/TroyWolf/AcroParty/pulls).
+
+## License
+
+The code is released under the [MIT License](LICENSE).
+
+The MIT License does not cover the AcroParty name and logo, so please use your own branding for a fork. The music and sound effects on acroparty.com are licensed separately and are not part of this repository.
 
 ---
 
-*In memory of the original Acrophobia and the weird, wonderful communities that formed around it.*
+<div align="center"><i>In memory of the original Acrophobia and the weird, wonderful communities that formed around it.</i></div>
