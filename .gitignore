@@ -4,3 +4,7 @@ dist/
 *.log
 .how-to-deploy.txt
 server/logs/
+
+# Licensed audio (Envato Market): not redistributable. See client/public/sounds/README.md
+client/public/sounds/*
+!client/public/sounds/README.md
